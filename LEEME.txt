@@ -1,0 +1,17 @@
+SPB ADMINISTRACION - PWA
+
+PUBLICAR (requiere https; abriendo el archivo con doble clic NO se puede instalar)
+1. Suba TODO el contenido de esta carpeta (index.html, sw.js, manifest.webmanifest, icons/) a la misma carpeta de su servidor
+   o de un servicio como Netlify, Cloudflare Pages o GitHub Pages.
+2. Abra la direccion en el celular o tablet.
+
+INSTALAR
+- Android / Chrome / Edge: boton INSTALAR, o menu del navegador > Instalar aplicacion.
+- iPhone / iPad (Safari): Compartir > Agregar a pantalla de inicio.
+
+ACTUALIZAR
+Reemplace los archivos en el servidor. Si cambia index.html, cambie tambien el nombre de version en la
+primera linea de sw.js (por ejemplo spb-admin-v2).
+
+SIN CONEXION
+La app abre, pero para ingresar y guardar necesita internet (la base de datos no se copia en el equipo).
