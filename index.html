@@ -2189,6 +2189,8 @@ body:has(#app .insw) header{position:static}
 }
 /* ===== SELLOS en teléfono: no hay tarjeta en MI PATIO, se abre desde el menú ===== */
 @media(min-width:701px){#menu button.msel{display:none!important}}
+/* PLANO OPERATIVO no va en el menú del teléfono (vertical u horizontal) */
+@media(max-width:700px),(max-height:500px) and (pointer:coarse){#menu button[data-k="pln"]{display:none!important}}
 @media(max-width:700px){
 #app .isd{display:none!important}
 #app .insw,#app .iml{display:none!important}
