@@ -4532,7 +4532,11 @@ const opzFisP=()=>{const L=opzCre();return L.find(n=>mN(n)==='SECTOR EXTERNO')||
 const opzReal=z=>{z=mN(z);if(!z)return'';if(opzFis(z)){const f=opzFisP();return f?mN(f):''}return opzCre().some(n=>mN(n)===z)?z:''};
 /* firma de la matriz: cambia cada vez que se guarda la matriz, cambia de objeto o de número de filas */var MSV=0,MATOID=0;const matSig=()=>{const m=mat();if(!m._oid)m._oid=++MATOID;return MSV+':'+MZV+':'+m._oid+':'+m.rows.length};
 function prgPat(x){const sg=matSig();if(x._sig!==sg&&PRG){try{x._p=matPat(matEval(x,PRG.have))}catch(e){}x._sig=sg}return x._p}
-function opzOf(x){const ov=PZOV[mvK(x._id)];if(ov!=null){const z=opzReal(ov);return z?{z,src:'MOVIDA MANUALMENTE'}:{z:'',src:'PATIO NO CREADO: '+mN(ov)}}const p=prgPat(x);
+/* UBICACIÓN ÚNICA PARA TODAS LAS SESIONES: manda el patio GUARDADO en la operación (base de datos), no el que calcule cada equipo.
+   opzCalc (matriz + traslados) solo se usa al cargar/actualizar la operación, en movimientos manuales o si la unidad aún no está guardada. */
+function opzOf(x){const c=opzCalc(x);if(PZOV[mvK(x._id)]!=null)return c;const id=pnz(x._id),u=((P&&P.units)||[]).find(q=>pnz(q.c)===id);
+if(!u||u.src!=='EXCEL')return c;const z=opzReal(u.patio);/* un guardado vacío nunca tapa el patio que da la matriz */if(!z||z===c.z)return c;return{z,src:'GUARDADA EN LA OPERACIÓN'}}
+function opzCalc(x){const ov=PZOV[mvK(x._id)];if(ov!=null){const z=opzReal(ov);return z?{z,src:'MOVIDA MANUALMENTE'}:{z:'',src:'PATIO NO CREADO: '+mN(ov)}}const p=prgPat(x);
 if(p&&p!=='SIN PATIO'&&p!==MAT_MULTI&&opzFis(p)&&PFTRAS.has(String(x._id||'').trim().toUpperCase())){const z=opzReal('PARE');if(z)return{z,src:'TRASLADADO AL PARE',tras:1}}
 if(p&&p!=='SIN PATIO'&&p!==MAT_MULTI){const z=opzReal(p);return z?{z,src:'MATRIZ'}:{z:'',src:'PATIO NO CREADO: '+mN(p)}}return{z:'',src:p===MAT_MULTI?'ALERTA: CRITERIOS MÚLTIPLES':'NINGUNA REGLA DE LA MATRIZ'}}
 const opzEn=(x,z)=>{const re=OPZ_EN[mN(z)];return!!re&&re.test(opzP(x._pos))};
@@ -4566,7 +4570,7 @@ let PRGOPS=Promise.resolve();
 function prgOps(why){if(!(PRG&&PRG.list))return PRGOPS;PRGOPS=PRGOPS.then(async()=>{
 try{if(T){const j=await rpc('spb_cargar',{p_token:T});if(j&&j.sup&&Array.isArray(j.sup.seals))P=pMerge(j.sup,P)}}catch(e){}
 const old=new Map(P.units.map(u=>[pnz(u.c),u])),L=[];let nN=0,nA=0;
-PRG.list.forEach(x=>{const id=pnz(x._id);if(!id)return;const nu=prgUnit(x,opzOf(x)),u=old.get(id);
+PRG.list.forEach(x=>{const id=pnz(x._id);if(!id)return;const nu=prgUnit(x,opzCalc(x)),u=old.get(id);
 if(!u){nu.s='';nu.e='PROGRAMADO';nu.h='';nu.sec='';nu.ts=Date.now();nu.hist=[];pHist(nu,'CARGADA DEL EXCEL '+up(PRG.name||'')+(nu.patio?' · PATIO '+nu.patio:' · SIN SECTOR'));L.push(nu);nN++;return}
 const e=u.e||'PROGRAMADO',keep=e!=='PROGRAMADO';let ch=false;Object.keys(nu).forEach(k=>{if(k==='patio'&&keep)return;if(String(u[k]==null?'':u[k])!==String(nu[k])){if(k==='patio')pHist(u,'PATIO '+(nu.patio||'SIN SECTOR')+' SEGÚN LA MATRIZ');u[k]=nu[k];ch=true}});
 delete u.sim;if(ch){u.ts=Date.now();nA++}L.push(u)});
