@@ -2274,18 +2274,12 @@ body header img{max-width:96px}
 #app .ppt td:nth-child(7){grid-area:5/1/6/4;font-size:10.5px}
 }
 /* CONTENEDORES POR PATIO: filtros y paginación */
-#app .ppx{display:flex;flex-direction:column;gap:10px}
-#app .ppxt{display:flex;gap:8px;align-items:center}
-#app .ppxt input{flex:1 1 auto;min-width:0;width:auto;height:38px;margin:0;padding:0 12px;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:12px;text-transform:uppercase}
+#app .ppx{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#app .ppx select,#app .ppx input{height:38px;margin:0;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;background-color:var(--surface);font:inherit;font-size:12px;text-transform:uppercase}
+#app .ppx select{flex:0 1 260px;width:auto;min-width:0;padding:0 10px;font-weight:800;color:var(--navy)}
+#app .ppx input{flex:1 1 220px;width:auto;min-width:0;padding:0 12px}
 #app .ppxl{flex:0 0 auto;width:auto;height:38px;margin:0;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-size:11px}
 #app .ppxl svg,#app .ppxl svg *{width:14px;height:14px;stroke:#fff;fill:none}
-#app .ppch{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
-#app .ppch button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:40px;margin:0;padding:4px 6px 4px 12px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:inherit;font-size:10.5px;font-weight:800;letter-spacing:.3px;line-height:1.2;text-align:left;cursor:pointer}
-#app .ppch button b{flex:0 0 auto;min-width:30px;padding:4px 7px;box-sizing:border-box;border-radius:7px;background:rgba(11,58,110,.09);font-size:11.5px;text-align:center}
-#app .ppch button.bad{border-color:#b3261e;color:#b3261e}#app .ppch button.bad b{background:rgba(179,38,30,.1)}
-#app .ppch button.wrn{border-color:#c98a00;color:#8a6100}#app .ppch button.wrn b{background:rgba(201,138,0,.14)}
-#app .ppch button.on{background:var(--blue);border-color:var(--blue);color:#fff}#app .ppch button.bad.on{background:#b3261e;border-color:#b3261e}#app .ppch button.wrn.on{background:#c98a00;border-color:#c98a00}
-#app .ppch button.on b{background:rgba(255,255,255,.24)}
 #app .ppnav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding-top:10px;border-top:1px solid var(--line);font-size:10.5px;font-weight:700;color:var(--mute);position:sticky;bottom:0;z-index:3;background:var(--surface)}
 #app .ppnt{min-width:0;overflow-wrap:anywhere}
 #app .ppnb{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
@@ -2293,11 +2287,8 @@ body header img{max-width:96px}
 #app .ppnb button{min-width:34px;height:34px;margin:0;padding:0 8px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--navy);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 #app .ppnb button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 #app .ppnb button:disabled{opacity:.35;cursor:default}
-#app .ppnav label{display:inline-flex;align-items:center;gap:6px;margin:0;font:inherit}
-#app .ppnav select{width:auto;height:34px;margin:0;padding:0 8px;border:1px solid var(--line);border-radius:8px;font:inherit}
 @media(max-width:700px){
-#app .ppch{grid-template-columns:1fr 1fr;gap:6px}
-#app .ppxt{flex-wrap:wrap}#app .ppxt input{flex:1 1 100%;height:44px}#app .ppxl{width:100%;justify-content:center;height:40px}
+#app .ppx select,#app .ppx input{flex:1 1 100%;width:100%;height:44px}#app .ppxl{width:100%;justify-content:center;height:40px}
 #app .ppnav{position:static;justify-content:center;text-align:center}#app .ppnt{flex:1 0 100%}
 }
 </style></head><body class="out">
@@ -4459,8 +4450,7 @@ ACC.pls=()=>ACC.prg()||isSup()||isCtl();ACC.plf=()=>ACC.prg()||isSup()||isCtl();
    - varios criterios con patios distintos → ALERTA, SIN UBICACIÓN.
    - FISCALIZACION → la fila que le asignó el PLANO (o STAKING / SIN UBICACIÓN).
    ===================================================================== */
-let PPAF='',PPAQ='',PPAP=1,PPAN=25;
-try{const n=+localStorage.getItem('spb_ppa_n');if([10,25,50,100].includes(n))PPAN=n}catch(e){}
+let PPAF='',PPAQ='',PPAP=1;const PPAN=4;
 const PPA_GN={DIA:'DIAN (ADUANA)',ICA:'ICA',INV:'INVIMA',PRE:'PREINSPECCIÓN',PNL:'POLICÍA ANTINARCÓTICOS',CFE:'VACIADO'};
 const PPA_CN={IMPORT:'IMPORTACIÓN',EXPORT:'EXPORTACIÓN',STORAGE:'ALMACENAMIENTO',TRANSSHIP:'TRANSBORDO',THROUGH:'TRÁNSITO'};
 function ppaQue(x){const fk=mN(x.fk),vac=/EMPTY|MTY/.test(fk);let t='CONTENEDOR'+(x._lg?' '+up(x._lg):'')+(vac?' VACÍO':fk==='BBK'||/BULK/.test(fk)?' CARGA SUELTA':' LLENO');
@@ -4486,17 +4476,17 @@ function ppaV(){const f=PRG;const xl=ACC.prg()?`<button type="button" class="btn
 if(!f||!f.list)return`<div class="phw"><div class="card mc kfull phc"><div class="ppe" style="padding:40px">${SI('ppa')}<b>SIN PROGRAMACIÓN CARGADA</b><small>CARGUE EL EXCEL DE N4 EN PROGRAMACIÓN PATIO. AQUÍ VERÁ CADA CONTENEDOR SEGÚN SU PATIO.</small>${xl}</div></div></div><div class="msg toast" id="m"></div>`;
 const R=ppaRows(),cnt={};R.forEach(r=>cnt[r.p]=(cnt[r.p]||0)+1);const last=p=>p===MAT_MULTI||p==='SIN PATIO';
 const pats=Object.keys(cnt).sort((a,b)=>last(a)-last(b)||cnt[b]-cnt[a]),nNo=R.filter(r=>r.uc==='no').length,nSt=R.filter(r=>r.uc==='stk').length;
-const bt=(k,t,n,cl)=>`<button type="button" class="${cl||''} ${PPAF===k?'on':''}" aria-pressed="${PPAF===k}" onclick="PPAF='${k}';PPAP=1;go('ppa',1)"><span>${t}</span><b>${n}</b></button>`;
-const bar=`<div class="ppx"><div class="ppxt"><input id="ppaq" type="search" aria-label="BUSCAR" placeholder="BUSCAR CONTENEDOR, TIPO, PATIO…" value="${esc(PPAQ)}" oninput="PPAQ=this.value;PPAP=1;document.getElementById('ppab').innerHTML=ppaBody()">${xl}</div>
-<div class="ppch">${bt('','TODOS',R.length)}${pats.map(p=>bt('P:'+p,esc(p),cnt[p],last(p)?'bad':'')).join('')}${bt('NO','SIN UBICACIÓN',nNo,'bad')}${nSt?bt('STK','EN STAKING',nSt,'wrn'):''}</div></div>`;
+const op=(k,t,n)=>`<option value="${esc(k)}" ${PPAF===k?'selected':''}>${t} (${n})</option>`;
+/* el filtro elegido se conserva en la lista aunque se quede sin contenedores */
+const ks=pats.map(p=>'P:'+p);if(PPAF.startsWith('P:')&&!ks.includes(PPAF))pats.push(PPAF.slice(2));
+const bar=`<div class="ppx"><select id="ppaf" aria-label="FILTRAR" onchange="PPAF=this.value;PPAP=1;go('ppa',1)">${op('','TODOS',R.length)}${pats.map(p=>op('P:'+p,esc(p),cnt[p]||0)).join('')}${op('NO','SIN UBICACIÓN',nNo)}${nSt||PPAF==='STK'?op('STK','EN STAKING',nSt):''}</select><input id="ppaq" type="search" aria-label="BUSCAR" placeholder="BUSCAR CONTENEDOR, TIPO, PATIO…" value="${esc(PPAQ)}" oninput="PPAQ=this.value;PPAP=1;document.getElementById('ppab').innerHTML=ppaBody()">${xl}</div>`;
 return`<div class="phw"><div class="card mc kfull phc">${bar}<div class="ppb" id="ppab">${ppaBody(R)}</div></div></div><div class="msg toast" id="m"></div>`}
 function ppaPag(p){PPAP=p;const b=document.getElementById('ppab');if(!b)return;b.innerHTML=ppaBody();b.scrollTop=0;if(b.getBoundingClientRect().top<0)b.scrollIntoView({block:'start'})}
-function ppaTam(n){PPAN=n;try{localStorage.setItem('spb_ppa_n',n)}catch(e){}ppaPag(1)}
 function ppaNav(tot){const np=Math.ceil(tot/PPAN),a=(PPAP-1)*PPAN+1,z=Math.min(tot,PPAP*PPAN);
 const b=(p,t,l,off,on)=>`<button type="button" class="${on?'on':''}" aria-label="${l}" ${off?'disabled':''} onclick="ppaPag(${p})">${t}</button>`;
 const ps=[...new Set([1,PPAP-1,PPAP,PPAP+1,np])].filter(p=>p>=1&&p<=np).sort((x,y)=>x-y);let h='',prev=0;
 ps.forEach(p=>{if(p-prev>1)h+='<i>…</i>';h+=b(p,p,'PÁGINA '+p,0,p===PPAP);prev=p});
-return`<div class="ppnav"><span class="ppnt">${a}–${z} DE ${tot} · ${esc(up(PRG.name||''))}</span><div class="ppnb">${b(PPAP-1,'‹','ANTERIOR',PPAP<=1)}${h}${b(PPAP+1,'›','SIGUIENTE',PPAP>=np)}</div><label>POR PÁGINA <select onchange="ppaTam(+this.value)">${[10,25,50,100].map(n=>`<option ${n===PPAN?'selected':''}>${n}</option>`).join('')}</select></label></div>`}
+return`<div class="ppnav"><span class="ppnt">${a}–${z} DE ${tot} · ${esc(up(PRG.name||''))}</span><div class="ppnb">${b(PPAP-1,'‹','ANTERIOR',PPAP<=1)}${h}${b(PPAP+1,'›','SIGUIENTE',PPAP>=np)}</div></div>`}
 function ppaBody(R){R=R||ppaRows();const q=mN(PPAQ);
 let L=R.filter(r=>!PPAF||(PPAF==='NO'?r.uc==='no':PPAF==='STK'?r.uc==='stk':PPAF==='TR'?r.tr:r.p===PPAF.slice(2)));
 if(q)L=L.filter(r=>mN([r.id,r.p,r.ub,r.que,r.tipos.join(' '),r.x._pos,r.x.grp,r.ob.join(' ')].join(' ')).includes(q));
