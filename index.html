@@ -2180,7 +2180,7 @@ body.res-open #app .insw .ch{flex-wrap:wrap!important}
 #app .iml,#app .isd,#app .imc{width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;flex:0 0 auto!important;position:static!important}
 #app .imlh{display:flex;align-items:center;min-height:48px}
 #app .imlh b{margin-right:auto}
-body:not(.op-open) #app .iml>:not(.imlh),body:not(.se-open) #app .isd>:not(.imlh){display:none!important}
+body:not(.op-open) #app .iml>:not(.imlh){display:none!important}
 #app .imll{max-height:55vh!important;overflow-y:auto!important;flex:0 0 auto!important}
 }
 @media(max-width:700px){
@@ -5446,13 +5446,13 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWo
 /* ===== Plegables del controlador (teléfono). El estado vive en <body> para que no se pierda al redibujar ===== */
 (function(){
 const b=document.body,app=document.getElementById('app'),mq=matchMedia('(max-width:700px)');
-const P=[['.insw .ch','res-open'],['.iml .imlh','op-open'],['.isd .imlh','se-open']];
+const P=[['.insw .ch','res-open'],['.iml .imlh','op-open']];
 const sync=()=>P.forEach(([s,c])=>{const h=app.querySelector(s);if(!h)return;if(mq.matches){h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded',b.classList.contains(c))}else{['role','tabindex','aria-expanded'].forEach(a=>h.removeAttribute(a))}});
 new MutationObserver(sync).observe(app,{childList:true,subtree:true});mq.addEventListener('change',sync);
 const flip=e=>{if(!mq.matches)return false;for(const[s,c]of P){if(e.target.closest('#app '+s)){b.classList.toggle(c);sync();return true}}return false};
 /* al elegir un contenedor o un sello, su lista se pliega y queda a la vista la unidad */
-const pick=e=>{if(!mq.matches)return;const u=e.target.closest('#imll li'),s=e.target.closest('#isdl li[role=button]');if(!u&&!s)return;
-setTimeout(()=>{b.classList.remove(u?'op-open':'se-open');sync();const c=document.getElementById('imc');if(c){const h=document.querySelector('header').offsetHeight;scrollTo({top:c.getBoundingClientRect().top+scrollY-h-8,behavior:'smooth'})}},0)};
+const pick=e=>{if(!mq.matches)return;const u=e.target.closest('#imll li');if(!u)return;
+setTimeout(()=>{b.classList.remove('op-open');sync();const c=document.getElementById('imc');if(c){const h=document.querySelector('header').offsetHeight;scrollTo({top:c.getBoundingClientRect().top+scrollY-h-8,behavior:'smooth'})}},0)};
 document.addEventListener('click',e=>{if(!flip(e))pick(e)},true);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;if(e.target.matches('.insw .ch,.imlh')){if(flip(e))e.preventDefault()}else pick(e)},true);
 })();
@@ -5471,9 +5471,12 @@ const w=document.createElement('div');w.id='ubus';
 w.innerHTML='<input type="search" placeholder="BUSCAR UNIDAD" aria-label="BUSCAR UNIDAD" autocomplete="off" autocapitalize="characters" enterkeyhint="search"><ul hidden></ul>';
 c.before(w);const i=w.firstChild,ul=w.lastChild;let L=[];
 const pick=r=>{if(!r)return;i.value='';ul.hidden=true;i.blur();imSel(r.it)};
-i.addEventListener('input',()=>{const q=pnz(i.value);if(!q){ul.hidden=true;L=[];return}
-const all=INSP_DAT.filter(r=>pnz(inspV(r,'un')).includes(q));L=all.slice(0,8);
-ul.innerHTML=L.length?L.map((r,n)=>`<li role="button" tabindex="0" data-n="${n}"><span>${esc(inspV(r,'un'))}</span>${inspMini(r)}</li>`).join('')+(all.length>8?`<li class="no">+${all.length-8} MÁS · SIGA ESCRIBIENDO</li>`:''):'<li class="no">NO HAY UNIDADES CON ESE NÚMERO EN ESTE PATIO</li>';ul.hidden=false});
+const busca=()=>{const q=pnz(i.value);
+const all=INSP_DAT.filter(r=>pnz(inspV(r,'un')).includes(q));L=q?all.slice(0,8):all;
+ul.innerHTML=L.length?L.map((r,n)=>`<li role="button" tabindex="0" data-n="${n}"><span>${esc(inspV(r,'un'))}</span>${inspMini(r)}</li>`).join('')+(all.length>L.length?`<li class="no">+${all.length-8} MÁS · SIGA ESCRIBIENDO</li>`:''):'<li class="no">NO HAY UNIDADES CON ESE NÚMERO EN ESTE PATIO</li>';ul.hidden=false};
+i.addEventListener('input',busca);i.addEventListener('focus',busca);i.addEventListener('click',busca);
+i.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==i)ul.hidden=true},200));
+ul.addEventListener('mousedown',e=>e.preventDefault());
 ul.addEventListener('click',e=>{const li=e.target.closest('li[data-n]');if(li)pick(L[+li.dataset.n])});
 i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pick(L[0])}else if(e.key==='Escape')ul.hidden=true})};
 new MutationObserver(add).observe(app,{childList:true,subtree:true});add();
@@ -5595,4 +5598,71 @@ const g=go;go=function(k,live){if(!live)try{rcX()}catch(e){}return g.apply(this,
 #app .icd .ifb{height:46px}
 }
 </style>
+<style id="patio-telefono">
+@media (max-width:700px){
+/* controlador en teléfono: sin la opción MI PATIO en el menú; se vuelve tocando el nombre del patio arriba */
+body.ctl-patio #menu button[data-k="ctl"]{display:none!important}
+body.ctl-patio #who>.wpat{cursor:pointer}
+body.ctl-patio:not([data-cur="ctl"]) #who>.wpat b::after{content:" · ‹ VOLVER";font-size:11px}
+/* pantalla de cada patio: ancho completo y sin desbordes */
+#app .insw,#app .imd,#app .imc,#app .icd{max-width:100%;min-width:0;box-sizing:border-box}
+#app .insw h3{overflow-wrap:anywhere}
+}
+@media (max-width:359px){
+#app .icd>.ich{flex-wrap:wrap!important}
+#app .icd .ist{flex:1 0 100%}
+#app .icd .iro .idr4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#app .icd .ihm .ihs{font-size:15px;padding-left:4px}
+#app .icd .isg>.ifl{grid-template-columns:70px minmax(0,1fr)}
+}
+</style>
+<script>
+/* MI PATIO oculto en teléfono para el CONTROLADOR (en INSPECCIONES el botón se llama PRECINTOS y se conserva) */
+(function(){
+const marcar=()=>{document.body.classList.toggle('ctl-patio',!!(isCtl()&&PATIO&&!esInspPat({n:PATIO})));document.body.dataset.cur=cur};
+const ir=go;go=function(k,live){const r=ir.apply(this,arguments);marcar();return r};
+document.getElementById('who').addEventListener('click',e=>{if(!document.body.classList.contains('ctl-patio')||!matchMedia('(max-width:700px)').matches)return;if(e.target.closest('.wpat')&&!e.target.closest('.wpc'))go('ctl')});
+})();
+</script>
+<style id="plano-sin-mapa-telefono">
+@media (max-width:700px),(max-height:500px) and (pointer:coarse){#app .plw .plv,#app .plw .plup{display:none!important}}
+</style>
+<style id="sellos-pantalla-telefono">
+#bsellos,.isdback{display:none}
+@media (max-width:700px){
+/* sin la tarjeta del patio ni la lista OPERACIONES */
+#app .insw,#app .imd>.iml{display:none!important}
+/* SELLOS DISPONIBLES: pantalla aparte */
+#app .imd>.isd{display:none!important}
+#app #bsellos{display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;min-height:48px;margin:0;padding:0 14px;border:2px solid var(--blue);border-radius:12px;background:var(--surface);color:var(--navy);font:800 13px Montserrat,system-ui,sans-serif;cursor:pointer}
+#app #bsellos b{background:var(--navy);color:#fff;border-radius:99px;min-width:28px;padding:3px 8px;font-size:12px;box-sizing:border-box}
+body.se-scr{overflow:hidden}
+body.se-scr #app .imd>.isd{display:flex!important;flex-direction:column;position:fixed!important;inset:0;z-index:900;width:100%!important;height:100%!important;margin:0;border:0;border-radius:0;overflow:hidden;background:var(--surface);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+body.se-scr #app .isd .imlh{cursor:default;gap:10px;flex:0 0 auto}
+body.se-scr #app .isd .imlh::after{content:none}
+body.se-scr #app .isd .isdback{display:inline-flex;align-items:center;min-height:36px;margin:0;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--navy);font:800 12px Montserrat,system-ui,sans-serif;cursor:pointer}
+body.se-scr #app .isd>.imll{flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important}
+body.se-scr #app .isd>:not(.imll){flex:0 0 auto}
+}
+</style>
+<script>
+/* TELÉFONO: SELLOS DISPONIBLES en pantalla separada; el botón atrás del teléfono vuelve a la unidad */
+(function(){
+const app=document.getElementById('app'),b=document.body,mq=matchMedia('(max-width:700px)');
+const abrir=()=>{if(b.classList.contains('se-scr'))return;b.classList.add('se-scr');try{history.pushState({sellos:1},'')}catch(e){}};
+const cerrar=()=>{if(!b.classList.contains('se-scr'))return;b.classList.remove('se-scr');try{if(history.state&&history.state.sellos)history.back()}catch(e){}};
+addEventListener('popstate',()=>b.classList.remove('se-scr'));
+mq.addEventListener('change',()=>{if(!mq.matches)cerrar()});
+const add=()=>{const isd=app.querySelector('.imd>.isd'),imc=document.getElementById('imc');
+if(!isd||!imc){cerrar();return}
+const h=isd.querySelector('.imlh');
+if(!h.querySelector('.isdback')){const v=document.createElement('button');v.type='button';v.className='isdback';v.textContent='‹ VOLVER';v.onclick=cerrar;h.prepend(v)}
+let k=document.getElementById('bsellos');
+if(!k){k=document.createElement('button');k.type='button';k.id='bsellos';k.innerHTML='<span>SELLOS DISPONIBLES ›</span><b></b>';k.onclick=abrir;imc.before(k)}
+const n=String(sdList().length),t=k.querySelector('b');if(t.textContent!==n)t.textContent=n};
+new MutationObserver(add).observe(app,{childList:true,subtree:true});add();
+/* al usar un sello se vuelve a la unidad */
+const usar=sdUse;sdUse=function(n){const r=INSP_DAT.find(x=>x.it==ISEL),libre=r&&!inspFin(r);usar(n);if(libre)cerrar()};
+})();
+</script>
 </body></html>
