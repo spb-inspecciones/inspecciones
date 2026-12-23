@@ -2189,8 +2189,8 @@ body:has(#app .insw) header{position:static}
 }
 /* ===== SELLOS en teléfono: no hay tarjeta en MI PATIO, se abre desde el menú ===== */
 @media(min-width:701px){#menu button.msel{display:none!important}}
-/* PLANO OPERATIVO no va en el menú del teléfono (vertical u horizontal) */
-@media(max-width:700px),(max-height:500px) and (pointer:coarse){#menu button[data-k="pln"]{display:none!important}}
+/* PLANO OPERATIVO y PLANOS no van en el menú del teléfono (vertical u horizontal) */
+@media(max-width:700px),(max-height:500px) and (pointer:coarse){#menu button[data-k="pln"],#menu button[data-k="pls"]{display:none!important}}
 @media(max-width:700px){
 #app .isd{display:none!important}
 #app .insw,#app .iml{display:none!important}
@@ -4312,7 +4312,7 @@ dlg((x.n?'PATIO '+x.n:'UNIDADES SIN SECTOR')+' · '+L.length+' UNIDAD'+(L.length
 
 const V={usr,pre,ops,cat:catV,mat:matV,prg:prgV,pln:plnV,cfg:cfgV,ctl,insp,map:mapV,his:hisV,est:()=>{STAB='RES';return estV()},eqs:()=>{STAB='EQ';return estV()}};
 /* live=1: actualización en vivo; reemplaza solo el contenido, sin la animación de entrada (evita el destello cada 8 s) */
-function go(k,live){try{if(PRG&&PRG.list)pfTrasUpd()}catch(e){}try{if(k!=='ctl')inspFromP('')}catch(e){}const a=document.getElementById('app'),sc=a.querySelector(':scope>section');if(live&&k===cur&&sc){sc.innerHTML=V[k]();alrPaint();return}cur=k;if(k!=='ctl')document.body.classList.remove('sellos-open');a.innerHTML="<section>"+V[k]()+"</section>";alrPaint();document.querySelectorAll("#menu button").forEach(b=>b.classList.toggle("on",b.dataset.k==k))}
+function go(k,live){/* en teléfono no se abren los PLANOS */if(/^(pls|plf|pyd)$/.test(k)&&matchMedia('(max-width:700px),(max-height:500px) and (pointer:coarse)').matches)return ok('LOS PLANOS SOLO SE VEN EN COMPUTADOR.',1);try{if(PRG&&PRG.list)pfTrasUpd()}catch(e){}try{if(k!=='ctl')inspFromP('')}catch(e){}const a=document.getElementById('app'),sc=a.querySelector(':scope>section');if(live&&k===cur&&sc){sc.innerHTML=V[k]();alrPaint();return}cur=k;if(k!=='ctl')document.body.classList.remove('sellos-open');a.innerHTML="<section>"+V[k]()+"</section>";alrPaint();document.querySelectorAll("#menu button").forEach(b=>b.classList.toggle("on",b.dataset.k==k))}
 /* En INSPECCIONES el menú MI PATIO se llama PRECINTOS (allí se ven los precintos) */
 const IC_SEL=ic('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>');
 const mLbl=s=>s[0]=='ctl'&&PATIO&&esInspPat({n:PATIO})?[IC_SEL,'PRECINTOS']:[s[2],s[1]];
