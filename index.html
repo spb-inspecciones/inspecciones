@@ -2353,11 +2353,13 @@ const nk=x=>(x.ts||'')+'|'+x.h+'|'+x.m,nm=new Map();[...(lc.nov||[]),...(sv.nov|
 const ord=a=>a.sort((x,y)=>String(x.n).localeCompare(String(y.n),'es',{numeric:true}));
 /* v278: gen = versión del inventario de unidades. Si el admin lo reemplazó (Excel cargado o limpiado), gana la versión más nueva completa: así no reaparecen unidades quitadas */
 const gs=+sv.gen||0,gl=+lc.gen||0;
-const pn=x=>+((x&&x.plan&&x.plan.n)||0),plan=pn(sv)>=pn(lc)?sv.plan:lc.plan;
+const pn=x=>+((x&&x.plan&&x.plan.n)||0),pv=x=>+((x&&x.plan&&x.plan.v)||0),plan=pn(sv)>pn(lc)||pn(sv)===pn(lc)&&pv(sv)>=pv(lc)?sv.plan:lc.plan;
 return{plan,gen:Math.max(gs,gl),units:gs>gl?(sv.units||[]):gl>gs?(lc.units||[]):by(sv.units,lc.units,'c'),seals:ord(by(sv.seals,lc.seals,'n')),nov:[...nm.values()].sort((x,y)=>(y.ts||0)-(x.ts||0)).slice(0,NOV_KEEP)}}
 let PSV=Promise.resolve();
-const pSave=()=>{PSV=PSV.then(async()=>{try{if(T){const j=await rpc('spb_cargar',{p_token:T});if(j&&j.sup&&Array.isArray(j.sup.seals))P=pMerge(j.sup,P)}}catch(e){}
-kvPush('spb_sup',P);try{alrChk()}catch(e){}pLive()});return PSV};
+/* SUPQ: guardados del inventario en curso. WSEQ: cambia con cada escritura, para descartar lecturas viejas */
+var SUPQ=0,WSEQ=0;
+const pSave=()=>{SUPQ++;WSEQ++;PSV=PSV.then(async()=>{try{if(T){const j=await rpc('spb_cargar',{p_token:T});if(j&&j.sup&&Array.isArray(j.sup.seals))P=pMerge(j.sup,P)}}catch(e){}
+kvPush('spb_sup',P);try{alrChk()}catch(e){}pLive()}).finally(()=>{SUPQ--});return PSV};
 /* vuelve a pintar la pantalla abierta sin interrumpir al usuario (sin diálogos abiertos ni campos en uso) */
 /* v332b: refresco del controlador SIN mover la pantalla: guarda la posición de la página y de cada panel con barra
    (lista de OPERACIONES, detalle, sellos), redibuja la lista en el mismo instante (sin quedar vacía un momento) y devuelve todo a su sitio */
@@ -3014,9 +3016,9 @@ function matOpStep(){const U=mSimU().filter(u=>u.patio),R=mRecs(),rec=()=>R[Math
 U.filter(u=>u.e==='EN INSPECCIÓN').slice(0,3).forEach(u=>{const x=P.seals.find(s=>s.n===u.s);if(x){x.simPrev=x.simPrev||{st:x.st,c:x.c,r:x.r};x.st='USADO';x.c=u.c;x.fu=Date.now();x.uu=u.op;pHist(x,'USADO EN '+u.c+' · PATIO '+u.patio+' · '+u.op+' (SIMULACIÓN)')}
 mInsp(u,{hf:hm(),fin:{t:Date.now(),u:u.op,s:u.s}});u.e='LIBERADO';pHist(u,'FINALIZADA · SELLO FINAL SPB '+(u.s||'-')+' USADO');pNov('UNIDAD FINALIZADA · SELLO FINAL SPB '+(u.s||'-')+' USADO · '+u.c+' · PATIO '+u.patio+(u.sec?' · SECTOR '+u.sec:'')+' · '+u.op+' (SIMULACIÓN).');moved++});
 U.filter(u=>u.e==='PROGRAMADO').slice(0,4).forEach(u=>{const r=rec(),x=matSealGet(r);if(!x)return;u.e='EN INSPECCIÓN';u.op=r;u.h=hm();u.s=x.n;mInsp(u,Object.assign({ss:x.n,hi:hm()},u.sn?{si:[u.sn]}:{}));/* sello inicial: el de la unidad en el Excel (Seal Nbr1); si no trae, lo diligencia el controlador */pHist(u,'INSPECCIÓN · PATIO '+u.patio+(u.sec?' · SECTOR '+u.sec:'')+' · '+r+' · PRECINTO '+x.n);pNov('UNIDAD '+u.c+' EN INSPECCIÓN · PATIO '+u.patio+(u.sec?' · SECTOR '+u.sec:'')+' · '+r+' · PRECINTO '+x.n+' (SIMULACIÓN).');moved++});
-if(moved){pSave();try{if(T)rpc('spb_kv_set',{p_token:T,p_clave:'spb_insp',p_valor:INSP_S}).catch(()=>{})}catch(e){}}if(!moved&&MOPT){clearInterval(MOPT);MOPT=null;ok('OPERACIÓN SIMULADA TERMINADA.')}if(cur=='mat'&&MATV==='O')matRe();return moved}
+if(moved){pSave();try{if(T)inspSend()}catch(e){}}if(!moved&&MOPT){clearInterval(MOPT);MOPT=null;ok('OPERACIÓN SIMULADA TERMINADA.')}if(cur=='mat'&&MATV==='O')matRe();return moved}
 function matOpAuto(){if(MOPT){clearInterval(MOPT);MOPT=null}else{matOpStep();MOPT=setInterval(()=>{if(cur!=='mat'){clearInterval(MOPT);MOPT=null;return}matOpStep()},1600)}matRe()}
-function matOpClear(){const U=mSimU(),ids=new Set(U.map(u=>u.c));inspSimRows().forEach(r=>{delete INSP_S[r.it]});try{localStorage.setItem('spb_insp',JSON.stringify(INSP_S))}catch(e){}try{if(T)rpc('spb_kv_set',{p_token:T,p_clave:'spb_insp',p_valor:INSP_S}).catch(()=>{})}catch(e){}try{inspScope()}catch(e){}P.units=P.units.filter(u=>!u.sim);P.seals=P.seals.filter(s=>!s.sim);P.seals.forEach(s=>{if(s.simPrev){Object.assign(s,s.simPrev);delete s.simPrev;delete s.fu;delete s.uu;pHist(s,'RESTABLECIDO AL TERMINAR LA SIMULACIÓN')}});P.nov=P.nov.filter(n=>!/\(SIMULACIÓN\)\.?$/.test(n.m));
+function matOpClear(){const U=mSimU(),ids=new Set(U.map(u=>u.c));inspSimRows().forEach(r=>{delete INSP_S[r.it]});try{localStorage.setItem('spb_insp',JSON.stringify(INSP_S))}catch(e){}try{if(T)inspSend()}catch(e){}try{inspScope()}catch(e){}P.units=P.units.filter(u=>!u.sim);P.seals=P.seals.filter(s=>!s.sim);P.seals.forEach(s=>{if(s.simPrev){Object.assign(s,s.simPrev);delete s.simPrev;delete s.fu;delete s.uu;pHist(s,'RESTABLECIDO AL TERMINAR LA SIMULACIÓN')}});P.nov=P.nov.filter(n=>!/\(SIMULACIÓN\)\.?$/.test(n.m));
 if(MOPT){clearInterval(MOPT);MOPT=null}/* sin fusionar con la copia guardada: así las unidades simuladas no regresan */kvPush('spb_sup',P);try{inspScope();pLive()}catch(e){}LOG('MATRIZ: OPERACIÓN SIMULADA LIMPIADA ('+ids.size+' UNIDADES)');matRe();ok('SIMULACIÓN LIMPIADA: '+ids.size+' UNIDADES RETIRADAS Y PRECINTOS RESTABLECIDOS.')}
 function matOps(){if(!MDEMO())return'<div class="cload">LA OPERACIÓN SIMULADA SOLO ESTÁ DISPONIBLE EN LA VERSIÓN DE PRUEBA.</div>';const U=mSimU();
 if(!U.length)return`<div class="mtse"><b>OPERACIÓN SIMULADA</b><p>EN LA PESTAÑA SIMULACIÓN CARGUE LOS CONTENEDORES Y PULSE <b>ENVIAR A LA OPERACIÓN</b>. CADA CONTENEDOR ENTRA AL PATIO QUE INDICA LA MATRIZ Y LUEGO AVANZA CON SUS PRECINTOS: PROGRAMADO → EN INSPECCIÓN → LIBERADO. TODO QUEDA EN LOS DATOS DE PRUEBA: MAPA, MONITOR DE PRECINTOS E HISTORIAL.</p><div class="mtsb"><button class="btn gold" onclick="MATV='S';go('mat',1)">IR A SIMULACIÓN</button></div></div>`;
@@ -3574,8 +3576,17 @@ const inspTouched=r=>{const x=INSP_S[r.it]||{};return['si','ss','sa','hi','hf','
 function monSync(){if(!isCtl())return;let ch=0;INSP_DAT.forEach(r=>{if(inspFin(r)||!inspTouched(r))return;const[u,nw]=monEnsure(r);
 if(nw||u.e=='PROGRAMADO'||u.e=='CARGADO'){u.e='EN INSPECCIÓN';u.h=u.h||hm();u.op=YO?YO.n:u.op;u.patio=SECT()||secOf(u);pHist(u,'INSPECCIÓN'+(PATIO?' · PATIO '+PATIO:'')+(YO?' · '+YO.n:''));pNov('UNIDAD '+r.un+' EN INSPECCIÓN'+(PATIO?' · PATIO '+PATIO:'')+(YO?' · '+YO.n:'')+'.');ch=1}
 const ss=inspV(r,'ss')||'';if(u.s!==ss){u.s=ss;u.ts=Date.now();ch=1}});if(ch)pSave()}
-let INSP_T=0;function inspPush(){INSP_T=Date.now();setTimeout(monSync,0);if(T)rpc('spb_kv_set',{p_token:T,p_clave:'spb_insp',p_valor:INSP_S}).then(()=>{INSP_T=Date.now()}).catch(e=>ok(e.message,1))}
+/* INSPECCIONES: nunca se envía la copia local completa. Se lee la del servidor y se le aplican solo los campos que ESTE equipo cambió (INSP_B = última versión conocida del servidor) */
+var INSP_B=null,INSPQ=Promise.resolve();
+const jc=o=>JSON.parse(JSON.stringify(o||{}));
+function inspMix(base,mine,srv){const out=jc(srv),eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b),ks=(a,b)=>new Set(Object.keys(a||{}).concat(Object.keys(b||{})));
+ks(base,mine).forEach(it=>{const b=base[it],m=mine[it];if(eq(b,m))return;if(m===undefined){delete out[it];return}const o=out[it]||(out[it]={});ks(b,m).forEach(f=>{if(eq(b&&b[f],m[f]))return;if(m[f]===undefined)delete o[f];else o[f]=jc({v:m[f]}).v})});return out}
+function inspKeep(){try{localStorage.setItem('spb_insp',JSON.stringify(INSP_S))}catch(e){}}
+function inspSend(){if(!T)return;WSEQ++;INSPQ=INSPQ.then(async()=>{try{const j=await rpc('spb_cargar',{p_token:T}),snap=jc(INSP_S),outv=inspMix(INSP_B||{},snap,j.insp||{});
+await rpc('spb_kv_set',{p_token:T,p_clave:'spb_insp',p_valor:outv});INSP_S=inspMix(snap,INSP_S,outv);INSP_B=jc(outv);inspKeep()}catch(e){ok('INSPECCIÓN SIN GUARDAR, SE VUELVE A INTENTAR: '+e.message,1);setTimeout(inspSend,5000)}WSEQ++})}
+function inspPush(){setTimeout(monSync,0);inspSend()}
 let INSP_S={};try{INSP_S=JSON.parse(localStorage.getItem('spb_insp')||'{}')||{}}catch(e){}
+INSP_B=JSON.parse(JSON.stringify(INSP_S));
 const inspV=(r,k)=>{const x=INSP_S[r.it];return x&&k in x?x[k]:r[k]};
 /* SELLO INICIAL: puede tener varios sellos (lista) */
 const siArr=r=>{const v=inspV(r,'si');return Array.isArray(v)?v.filter(Boolean):(v?[v]:[])};
@@ -4829,7 +4840,7 @@ V.pls=plsV;V.ini=iniV;{const _go=go;go=function(k,l){if(k==='plf'&&!l&&typeof cu
    Lo que se carga (Excel N4, informe de inspecciones, programación de vaciados) y lo que se mueve a mano en los planos
    se guarda en la base (spb_cfg.plan). Cada 8 s todos los roles lo leen, así ven los mismos contenedores y el mismo plano.
    Solo publica quien puede cargar el Excel (el controlador fuera de INSPECCIONES solo lo lee). Al LIMPIAR se limpia para todos. */
-var PLMZ=null,MZV=0,PLV=0,PLSIG='',PLBUSY=0,PLOK=0,PLMINE=0;/* PLOK: ya se leyó lo que hay en el servidor (antes de eso no se publica, para no pisar la data de otros con una pantalla vacía) *//* PLV = número de versión de la data compartida (sube de 1 en 1) */
+var PLPV=0,PLMZ=null,MZV=0,PLV=0,PLSIG='',PLBUSY=0,PLOK=0,PLMINE=0;/* PLOK: ya se leyó lo que hay en el servidor (antes de eso no se publica, para no pisar la data de otros con una pantalla vacía) *//* PLV = número de versión de la data compartida (sube de 1 en 1) */
 const plCan=()=>!!YO&&!!T&&!isMon();
 function plSig(){try{return JSON.stringify([PRG&&PRG.rows?[PRG.name,PRG.rows.length,PRG.h]:null,PFINF?[PFINF.name,PFINF.list.length,+PFINF.fecha||0]:null,PFVAC?[PFVAC.name,PFVAC.list.length,+PFVAC.fecha||0]:null,PZOV,PFMV,PYMV,[...PYMVD].sort(),PFPRE&&PFPRE.f?[PFPRE.f,!!PFPRE.done,PFPRE.mv,PFPRE.sel]:null,PFOPN,[...PFDOOR].sort(),(PLMZ||mat()).rows,[...PFBK].sort(),[...PF20].sort(),PFSTK,JSON.stringify(PF_BIZ).length])}catch(e){return''}}
 /* v335: la data va COMPRIMIDA (gzip) para que un Excel grande no supere el límite del servidor, y se confirma el envío */
@@ -4843,7 +4854,7 @@ const body={prg:PRG&&PRG.rows?{name:PRG.name,rows:PRG.rows,h:PRG.h}:null,inf:fx(
 const nueva=!!(PRG&&PRG.rows)&&!(P&&P.plan&&P.plan.file===PRG.name),fn=PRG&&PRG.name||'';
 PLPUB=PLPUB.then(async()=>{try{if(PLV!==n)return;if(!body.mz)try{const q=await rpc('spb_cargar',{p_token:T}),op=(q.sup&&q.sup.plan)||(q.cfg&&q.cfg.plan);const o=op&&op.z&&await plUnzip(op.z);if(o&&o.mz&&Array.isArray(o.mz.rows)){body.mz=o.mz;PLMZ=o.mz;MZV++}}catch(e){}let z;try{z=await plZip(body)}catch(e){z={j:JSON.stringify(body)}}if(PLV!==n)return;
 /* v336: se guarda dentro de spb_sup (unidades y precintos), que el servidor permite escribir a quien carga el Excel; spb_cfg es solo del administrador */
-const plan={n,v:Date.now(),by:YO.n||'',file:fn,z};PK.__pl=1;
+const plan={n,v:Date.now(),by:YO.n||'',file:fn,z};PLPV=plan.v;PK.__pl=1;
 try{try{const j=await rpc('spb_cargar',{p_token:T});if(j&&j.sup&&Array.isArray(j.sup.seals))P=pMerge(j.sup,P)}catch(e){}if(PLV!==n)return;
 P=Object.assign({},P,{plan});PLMINE=n;await rpc('spb_kv_set',{p_token:T,p_clave:'spb_sup',p_valor:P});if(nueva&&PLV===n)ok('EXCEL COMPARTIDO: TODOS LOS ROLES YA PUEDEN VER '+up(fn)+'.')}
 catch(e){if(PLV===n)PLSIG='';ok('NO SE PUDO COMPARTIR LA DATA DEL EXCEL CON LOS DEMÁS ROLES: '+e.message,1)}finally{delete PK.__pl}}finally{PLBUSY--}})}
@@ -4855,8 +4866,9 @@ let PLIN=0;
 async function plIn(j){if(!j||PLBUSY||PK.__pl)return;let pl=(j.sup&&j.sup.plan)||(j.cfg&&j.cfg.plan);if(!j.sup&&!j.cfg){PLOK=1;return}
 /* si otro guardado devolvió una versión vieja de lo que esta sesión publicó, se vuelve a publicar */
 if(PLOK&&PLMINE&&PLMINE===PLV&&(!pl||+pl.n<PLV)){PLSIG='';PLV=Math.max(PLV,+((pl&&pl.n)||0));setTimeout(()=>{try{plPub()}catch(e){}},0);return}
-if(!pl||!(+pl.n>PLV)){if(!PLOK){PLOK=1;if(pl&&+pl.n)PLV=Math.max(PLV,+pl.n)}return}if(PLIN===pl.n)return;const n=+pl.n;PLIN=n;
-try{if(pl.z)pl=Object.assign({n,by:pl.by},await plUnzip(pl.z))}catch(e){PLIN=0;PLV=Math.max(PLV,n);PLOK=1;return}if(!(n>PLV)||PLBUSY){PLIN=0;return}PLV=n;PLIN=0;PLOK=1;PLMINE=0;
+const otro=!!(PLOK&&pl&&+pl.n===PLV&&pl.v&&PLPV&&pl.v!==PLPV);/* dos equipos publicaron el mismo número: manda el servidor */
+if(!pl||!(+pl.n>PLV||otro)){if(!PLOK){PLOK=1;if(pl&&+pl.n)PLV=Math.max(PLV,+pl.n)}return}if(PLIN===pl.n)return;const n=+pl.n,pv=pl.v;PLIN=n;
+try{if(pl.z)pl=Object.assign({n,by:pl.by},await plUnzip(pl.z))}catch(e){PLIN=0;PLV=Math.max(PLV,n);PLOK=1;return}if(!(n>PLV||otro&&n===PLV)||PLBUSY){PLIN=0;return}PLPV=pv||0;PLV=n;PLIN=0;PLOK=1;PLMINE=0;
 if(!SRVMZ&&pl.mz&&Array.isArray(pl.mz.rows)){if(JSON.stringify(PLMZ)!==JSON.stringify(pl.mz)){PLMZ=pl.mz;MZV++}}
 if(Array.isArray(pl.bk)){PFBK=new Set(pl.bk);pfBkSave()}
 if(Array.isArray(pl.p20)){PF20=new Set(pl.p20);try{localStorage.setItem('spb_pf_20',JSON.stringify(pl.p20))}catch(e){}}
@@ -5446,12 +5458,17 @@ async function rpcDemo(fn,args){await new Promise(r=>setTimeout(r,60));const db=
 try{const out=f(args||{},db);dmPut(db);return JSON.parse(JSON.stringify(out===undefined?null:out))}catch(e){const m=String(e.message||e);if(m.includes('SESION_INVALIDA')){toLogin('SU SESIÓN EXPIRÓ. INGRESE DE NUEVO.');throw new Error('SESIÓN EXPIRADA.')}throw new Error(m.toUpperCase())}}
 
 function rpc(fn,args){return DEMO?rpcDemo(fn,args):rpcReal(fn,args)}
-function kvPush(k,v){clearTimeout(PK[k]);PK[k]=setTimeout(async()=>{try{await rpc('spb_kv_set',{p_token:T,p_clave:k,p_valor:k==='spb_cfg'&&typeof D!=='undefined'&&D.cfg?D.cfg:v})}catch(e){ok(e.message,1)}delete PK[k]},350)}
+const KVQ={};
+function kvPush(k,v,n){clearTimeout(PK[k]);WSEQ++;const id=setTimeout(()=>{KVQ[k]=(KVQ[k]||Promise.resolve()).then(async()=>{let bad=null;
+try{await rpc('spb_kv_set',{p_token:T,p_clave:k,p_valor:k==='spb_cfg'&&typeof D!=='undefined'&&D.cfg?D.cfg:k==='spb_sup'?P:v})}catch(e){bad=e}WSEQ++;
+if(PK[k]!==id)return;if(!bad){delete PK[k];return}
+ok('SIN GUARDAR EN EL SERVIDOR, SE VUELVE A INTENTAR: '+bad.message,1);if(T&&(n||0)<20)kvPush(k,v,(n||0)+1);else delete PK[k]})},n?5000:350);PK[k]=id}
 /* MATRIZ OFICIAL: SRVMZ = el servidor tiene matriz guardada y este equipo la recibió; manda sobre cualquier copia local o publicada */
 var SRVMZ=false,MZUP=0;
-function ap(j,full){YO=j.yo;if(j.cfg&&typeof j.cfg=='object'&&!PK.spb_cfg&&!(typeof PLBUSY!=='undefined'&&PLBUSY)){const lm=D.cfg&&D.cfg.matriz;D.cfg=j.cfg;SRVMZ=!!(j.cfg.matriz&&Array.isArray(j.cfg.matriz.cols));if(!SRVMZ&&lm)D.cfg.matriz=lm;if(SRVMZ&&PLMZ){PLMZ=null;MZV++;if(PRG&&PRG.list)PRG.list.forEach(x=>{const r=matEval(x,PRG.have);x._r=matRgl(r);x._p=matPat(r)})}try{localStorage.setItem('spb_cfg',JSON.stringify(D.cfg))}catch(e){}}if(Array.isArray(j.equipos)&&!PK.spb_equipos){D.eq=j.equipos;try{localStorage.setItem('spb_equipos',JSON.stringify(D.eq))}catch(e){}}if('insp' in j&&Date.now()-INSP_T>6000&&!document.querySelector('.iin:focus,.ihs:focus')){INSP_S=j.insp&&typeof j.insp=='object'?j.insp:{};try{localStorage.setItem('spb_insp',JSON.stringify(INSP_S))}catch(e){}}D.roles=j.roles;D.users=j.users;D.log=j.log;if(Array.isArray(j.patios)&&!PK.spb_patios){D.pat=j.patios;try{localStorage.setItem('spb_patios',JSON.stringify(D.pat))}catch(e){}}
-if(full||!Object.keys(PK).length){D.alr=Object.assign(DALR(),j.alr||{});if(!Array.isArray(D.alr.out))D.alr.out=[];if(!Array.isArray(D.alr.inspOff))D.alr.inspOff=[];const s=j.sup;P=s&&s.units&&s.seals?s:{units:[],seals:[],nov:[]};if(!P.nov)P.nov=[]};if(YO&&YO.adm&&!SRVMZ&&!MZUP&&!PK.spb_cfg){MZUP=1;setTimeout(()=>{try{matSave('MATRIZ OFICIAL GUARDADA EN EL SERVIDOR ('+mat().rows.length+' REGLAS)',1);SRVMZ=true;ok('MATRIZ COMPARTIDA CON TODOS LOS EQUIPOS: '+mat().rows.length+' REGLAS.')}catch(e){MZUP=0}},1500)}try{if(document.getElementById('app'))alrPaint()}catch(e){}try{plIn(j)}catch(e){}}
-async function rel(){ap(await rpc('spb_cargar',{p_token:T}),0)}
+function ap(j,full,stale){YO=j.yo;if(j.cfg&&typeof j.cfg=='object'&&!PK.spb_cfg&&!(typeof PLBUSY!=='undefined'&&PLBUSY)){const lm=D.cfg&&D.cfg.matriz;D.cfg=j.cfg;SRVMZ=!!(j.cfg.matriz&&Array.isArray(j.cfg.matriz.cols));if(!SRVMZ&&lm)D.cfg.matriz=lm;if(SRVMZ&&PLMZ){PLMZ=null;MZV++;if(PRG&&PRG.list)PRG.list.forEach(x=>{const r=matEval(x,PRG.have);x._r=matRgl(r);x._p=matPat(r)})}try{localStorage.setItem('spb_cfg',JSON.stringify(D.cfg))}catch(e){}}if(Array.isArray(j.equipos)&&!PK.spb_equipos){D.eq=j.equipos;try{localStorage.setItem('spb_equipos',JSON.stringify(D.eq))}catch(e){}}if('insp' in j&&!stale&&!document.querySelector('.iin:focus,.ihs:focus')){const sv=j.insp&&typeof j.insp=='object'?j.insp:{};INSP_S=inspMix(INSP_B||{},INSP_S,sv);INSP_B=jc(sv);inspKeep()}D.roles=j.roles;D.users=j.users;D.log=j.log;if(Array.isArray(j.patios)&&!PK.spb_patios){D.pat=j.patios;try{localStorage.setItem('spb_patios',JSON.stringify(D.pat))}catch(e){}}
+if(!full&&(stale||SUPQ||PK.spb_sup||PK.__pl)){if(j.sup&&Array.isArray(j.sup.seals))P=pMerge(j.sup,P)}
+if(full||!stale&&!SUPQ&&!Object.keys(PK).length){D.alr=Object.assign(DALR(),j.alr||{});if(!Array.isArray(D.alr.out))D.alr.out=[];if(!Array.isArray(D.alr.inspOff))D.alr.inspOff=[];const s=j.sup;P=s&&s.units&&s.seals?s:{units:[],seals:[],nov:[]};if(!P.nov)P.nov=[]};if(YO&&YO.adm&&!SRVMZ&&!MZUP&&!PK.spb_cfg){MZUP=1;setTimeout(()=>{try{matSave('MATRIZ OFICIAL GUARDADA EN EL SERVIDOR ('+mat().rows.length+' REGLAS)',1);SRVMZ=true;ok('MATRIZ COMPARTIDA CON TODOS LOS EQUIPOS: '+mat().rows.length+' REGLAS.')}catch(e){MZUP=0}},1500)}try{if(document.getElementById('app'))alrPaint()}catch(e){}try{if(!stale)plIn(j)}catch(e){}}
+async function rel(){const q=WSEQ,j=await rpc('spb_cargar',{p_token:T});ap(j,0,q!==WSEQ)}
 function toLogin(m){T='';YO=null;PATIO='';PWF=0;/* al salir se limpia lo cargado: al volver a ingresar la programación y el plano quedan en blanco */try{if(typeof pfBk94==='function')pfBk94();PRG=null;PFINF=null;PFVAC=null;PZOV={};PFMV={};PYMV={};PYMVD=new Set;MV=null;PFD={f:'',pre:null,ica:null,f9:null,blk:null,icat:null};PFPRE={f:'',done:false,shown:false,n:0,list:[],mv:{},sel:{}};PLMZ=null;MZV++;SRVMZ=false;MZUP=0;PLV=0;PLSIG='';PLIN=0;PLOK=0;PLMINE=0;PL2E=0;PL2S='';PL2D=null;PL2V={k:1,x:0,y:0};PFSEL='';PFSS='';PFG='';PFQ='';PFSF='';window.IPGP=undefined;IMQ='';PFUT=0;PFRT=0;PFRG='';PFLS=0;PFZM=-1;PFBM=-1;PFDM=0;PF_NTF='';PFPL=0}catch(e){}try{sessionStorage.removeItem('spb_tk');sessionStorage.removeItem('spb_patio')}catch(e){}lgpat.style.display='none';lgfm.style.display='';document.body.classList.add('out');if(m){le.textContent=m;le.classList.add('show')}}
 async function doLogin(e){e.preventDefault();le.classList.remove('show');lb.disabled=true;
 try{const r=await rpc('spb_login',{p_usuario:up(lu.value),p_clave:lp.value.toUpperCase()});
