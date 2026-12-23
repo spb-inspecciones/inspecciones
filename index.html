@@ -2171,7 +2171,7 @@ main input:not([type=checkbox]):not([type=radio]),main select,dialog input,dialo
 @media(max-width:700px){
 #app .insw .ch,#app .imlh{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #app .insw .ch::after,#app .imlh::after{content:"▾";font-size:18px;line-height:1;color:var(--blue);margin-left:10px}
-body.res-open #app .insw .ch::after,body.op-open #app .iml .imlh::after,body.se-open #app .isd .imlh::after{content:"▴"}
+body.res-open #app .insw .ch::after,body.op-open #app .iml .imlh::after{content:"▴"}
 body:not(.res-open) #app .insw .kpis{display:none!important}
 body:not(.res-open) #app .insw .sub{display:none}
 #app .insw .ch{flex-wrap:nowrap!important;align-items:center}
@@ -2180,12 +2180,22 @@ body.res-open #app .insw .ch{flex-wrap:wrap!important}
 #app .iml,#app .isd,#app .imc{width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;flex:0 0 auto!important;position:static!important}
 #app .imlh{display:flex;align-items:center;min-height:48px}
 #app .imlh b{margin-right:auto}
-body:not(.op-open) #app .iml>:not(.imlh),body:not(.se-open) #app .isd>:not(.imlh){display:none!important}
+body:not(.op-open) #app .iml>:not(.imlh){display:none!important}
 #app .imll{max-height:55vh!important;overflow-y:auto!important;flex:0 0 auto!important}
 }
 @media(max-width:700px){
 #app .ich{position:static!important}
 body:has(#app .insw) header{position:static}
+}
+/* ===== SELLOS en teléfono: no hay tarjeta en MI PATIO, se abre desde el menú ===== */
+@media(min-width:701px){#menu button.msel{display:none!important}}
+@media(max-width:700px){
+#app .isd{display:none!important}
+body.sellos-open{overflow:hidden}
+body.sellos-open #app .isd{display:flex!important;flex-direction:column;gap:8px;position:fixed!important;inset:0;z-index:50;box-sizing:border-box;margin:0;border-radius:0;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);padding:calc(8px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px))!important}
+body.sellos-open #app .isd>*{flex:0 0 auto}
+body.sellos-open #app .isd .imll{max-height:none!important}
+body.sellos-open #app .isd .imlh::after{content:"✕";font-size:22px;padding:8px 4px 8px 12px}
 }
 #navuser{display:none}
 @media(max-width:600px){
@@ -3631,7 +3641,7 @@ function sqHi(){const ul=document.getElementById('isdsg');if(!ul||!SQG)return;[.
 function sqKey(e){const inp=e.target;if(!SQG){if(e.key==='ArrowDown'&&inp.value){sqShow();e.preventDefault()}return}const n=SQG.L.length;
 if(e.key==='ArrowDown'&&n){SQG.i=(SQG.i+1)%n;sqHi();e.preventDefault()}else if(e.key==='ArrowUp'&&n){SQG.i=(SQG.i-1+n)%n;sqHi();e.preventDefault()}
 else if(e.key==='Enter'){e.preventDefault();if(n)sqPick(SQG.i>=0?SQG.i:0)}else if(e.key==='Escape'){sqHide();e.stopPropagation();e.preventDefault()}}
-function sqPick(j){if(!SQG||!SQG.L[j])return;const n=SQG.L[j],inp=document.getElementById('isdq');sqHide();if(inp){inp.value='';SPG=0}sdUse(n);const r=INSP_DAT.find(x=>x.it==ISEL);if(r&&!inspFin(r))ok('SELLO '+n+' ASIGNADO COMO SELLO FINAL SPB DE '+r.un+'.')}
+function sqPick(j){if(!SQG||!SQG.L[j])return;const n=SQG.L[j],inp=document.getElementById('isdq');sqHide();document.body.classList.remove('sellos-open');if(inp){inp.value='';SPG=0}sdUse(n);const r=INSP_DAT.find(x=>x.it==ISEL);if(r&&!inspFin(r))ok('SELLO '+n+' ASIGNADO COMO SELLO FINAL SPB DE '+r.un+'.')}
 function sdUse(n){const r=INSP_DAT.find(x=>x.it==ISEL);if(!r)return;if(inspFin(r))return ok('LA UNIDAD '+r.un+' YA ESTÁ FINALIZADA.',1);
 const i=document.querySelector(`#iss_${r.it} .iss`);if(i)i.value=n;ssSave(r.it,n);sdPaint()}
 /* NOVEDADES paginadas */
@@ -4281,11 +4291,13 @@ dlg((x.n?'PATIO '+x.n:'UNIDADES SIN SECTOR')+' · '+L.length+' UNIDAD'+(L.length
 
 const V={usr,pre,ops,cat:catV,mat:matV,prg:prgV,pln:plnV,cfg:cfgV,ctl,insp,map:mapV,his:hisV,est:()=>{STAB='RES';return estV()},eqs:()=>{STAB='EQ';return estV()}};
 /* live=1: actualización en vivo; reemplaza solo el contenido, sin la animación de entrada (evita el destello cada 8 s) */
-function go(k,live){try{if(PRG&&PRG.list)pfTrasUpd()}catch(e){}try{if(k!=='ctl')inspFromP('')}catch(e){}const a=document.getElementById('app'),sc=a.querySelector(':scope>section');if(live&&k===cur&&sc){sc.innerHTML=V[k]();alrPaint();return}cur=k;a.innerHTML="<section>"+V[k]()+"</section>";alrPaint();document.querySelectorAll("#menu button").forEach(b=>b.classList.toggle("on",b.dataset.k==k))}
+function go(k,live){try{if(PRG&&PRG.list)pfTrasUpd()}catch(e){}try{if(k!=='ctl')inspFromP('')}catch(e){}const a=document.getElementById('app'),sc=a.querySelector(':scope>section');if(live&&k===cur&&sc){sc.innerHTML=V[k]();alrPaint();return}cur=k;if(k!=='ctl')document.body.classList.remove('sellos-open');a.innerHTML="<section>"+V[k]()+"</section>";alrPaint();document.querySelectorAll("#menu button").forEach(b=>b.classList.toggle("on",b.dataset.k==k))}
 /* En INSPECCIONES el menú MI PATIO se llama PRECINTOS (allí se ven los precintos) */
 const IC_SEL=ic('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>');
 const mLbl=s=>s[0]=='ctl'&&PATIO&&esInspPat({n:PATIO})?[IC_SEL,'PRECINTOS']:[s[2],s[1]];
-function buildMenu(){let L=S.filter(s=>ACC[s[0]]());/* PLANO OPERATIVO va debajo de MAPA DE OPERACIÓN; si el rol no tiene mapa, va al final */if(!ACC.map()){const p=L.filter(s=>s[0]=='pln');L=L.filter(s=>s[0]!='pln').concat(p)}/* v443: MI PATIO en tercer lugar */{const c=L.find(s=>s[0]=='ctl');if(c){L=L.filter(s=>s[0]!='ctl');L.splice(Math.min(2,L.length),0,c)}}document.getElementById("menu").innerHTML=L.map(s=>{const[i,l]=mLbl(s);return`<button data-k="${s[0]}" onclick="go('${s[0]}')">${i}<span>${l}</span></button>`}).join("")}
+function buildMenu(){let L=S.filter(s=>ACC[s[0]]());/* PLANO OPERATIVO va debajo de MAPA DE OPERACIÓN; si el rol no tiene mapa, va al final */if(!ACC.map()){const p=L.filter(s=>s[0]=='pln');L=L.filter(s=>s[0]!='pln').concat(p)}/* v443: MI PATIO en tercer lugar */{const c=L.find(s=>s[0]=='ctl');if(c){L=L.filter(s=>s[0]!='ctl');L.splice(Math.min(2,L.length),0,c)}}document.getElementById("menu").innerHTML=L.map(s=>{const[i,l]=mLbl(s);return`<button data-k="${s[0]}" onclick="go('${s[0]}')">${i}<span>${l}</span></button>`+(s[0]=='ctl'?`<button type="button" class="msel" onclick="verSellos()">${IC_PRE}<span>SELLOS</span></button>`:'')}).join("")}
+/* SELLOS (teléfono): abre la lista de sellos disponibles sobre MI PATIO */
+function verSellos(){if(cur!=='ctl')go('ctl');if(!document.getElementById('isdl'))return ok('NO HAY INSPECCIONES EN ESTE PATIO PARA ASIGNAR SELLOS.',1);document.body.classList.add('sellos-open');SPG=0;sdPaint()}
 function mCtl(){const b=document.querySelector('#menu button[data-k="ctl"]');if(!b)return;const s=S.find(x=>x[0]=='ctl'),[i,l]=mLbl(s);if(b.lastChild.textContent!=l)b.innerHTML=i+'<span>'+l+'</span>'}
 const W=document.querySelector(".wrap"),N=document.querySelector("nav");
 N.addEventListener("mouseenter",()=>W.classList.add("pin"));N.addEventListener("mouseleave",()=>W.classList.remove("pin"));
@@ -5446,14 +5458,15 @@ if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWo
 /* ===== Plegables del controlador (teléfono). El estado vive en <body> para que no se pierda al redibujar ===== */
 (function(){
 const b=document.body,app=document.getElementById('app'),mq=matchMedia('(max-width:700px)');
-const P=[['.insw .ch','res-open'],['.iml .imlh','op-open'],['.isd .imlh','se-open']];
+const P=[['.insw .ch','res-open'],['.iml .imlh','op-open']];
 const sync=()=>P.forEach(([s,c])=>{const h=app.querySelector(s);if(!h)return;if(mq.matches){h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded',b.classList.contains(c))}else{['role','tabindex','aria-expanded'].forEach(a=>h.removeAttribute(a))}});
 new MutationObserver(sync).observe(app,{childList:true,subtree:true});mq.addEventListener('change',sync);
 const flip=e=>{if(!mq.matches)return false;for(const[s,c]of P){if(e.target.closest('#app '+s)){b.classList.toggle(c);sync();return true}}return false};
 /* al elegir un contenedor o un sello, su lista se pliega y queda a la vista la unidad */
 const pick=e=>{if(!mq.matches)return;const u=e.target.closest('#imll li'),s=e.target.closest('#isdl li[role=button]');if(!u&&!s)return;
-setTimeout(()=>{b.classList.remove(u?'op-open':'se-open');sync();const c=document.getElementById('imc');if(c){const h=document.querySelector('header').offsetHeight;scrollTo({top:c.getBoundingClientRect().top+scrollY-h-8,behavior:'smooth'})}},0)};
-document.addEventListener('click',e=>{if(!flip(e))pick(e)},true);
+setTimeout(()=>{b.classList.remove(u?'op-open':'sellos-open');sync();const c=document.getElementById('imc');if(c){const h=document.querySelector('header').offsetHeight;scrollTo({top:c.getBoundingClientRect().top+scrollY-h-8,behavior:'smooth'})}},0)};
+document.addEventListener('click',e=>{if(e.target.closest('#app .isd .imlh'))b.classList.remove('sellos-open');else if(!flip(e))pick(e)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')b.classList.remove('sellos-open')});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;if(e.target.matches('.insw .ch,.imlh')){if(flip(e))e.preventDefault()}else pick(e)},true);
 })();
 /* ===== Encabezado compacto en teléfono: nombre y rol pasan al menú ===== */
