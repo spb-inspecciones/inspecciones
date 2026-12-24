@@ -742,6 +742,7 @@ input[type=password]{text-transform:uppercase}
 .ppf input{margin-left:auto;min-width:220px;border:1px solid var(--line);border-radius:8px;padding:5px 10px;font:inherit;font-size:11.5px;text-transform:uppercase}
 .ppb{flex:1 1 0;min-height:0;overflow:auto;padding-right:4px}
 .ppg{margin-bottom:16px}
+@media(min-width:1001px){#app #ppab{display:flex;flex-direction:column}#app #ppab>*{flex:0 0 auto}#app #ppab>.ppnav{margin-top:auto;position:sticky;bottom:0;background:var(--surface)}}
 .ppg h4{width:100%;box-sizing:border-box;position:sticky;top:0;z-index:2;margin:0;padding:7px 10px;border-radius:8px;background:#0b3a6e;color:#fff;font-size:12px;letter-spacing:.4px;display:flex;gap:10px;align-items:center}
 .ppg h4 small{margin-left:auto;font-weight:700;opacity:.85}
 .ppg.no h4{background:#b3261e}
@@ -4468,7 +4469,10 @@ ACC.pls=()=>ACC.prg()||isSup()||isCtl();ACC.plf=()=>ACC.prg()||isSup()||isCtl();
    - varios criterios con patios distintos → ALERTA, SIN UBICACIÓN.
    - FISCALIZACION → la fila que le asignó el PLANO (o STAKING / SIN UBICACIÓN).
    ===================================================================== */
-let PPAF='',PPAQ='',PPAP=1;const PPAN=4;
+let PPAF='',PPAQ='',PPAP=1;let PPAN=4;
+/* en computador la página trae las filas que caben en la tarjeta; en teléfono siguen siendo 4 */
+function ppaFit(){const b=document.getElementById('ppab');if(!b||!(PRG&&PRG.list))return;const i=(PPAP-1)*PPAN,R=ppaRows();if(matchMedia('(max-width:1000px)').matches){PPAN=4}else{PPAP=1;PPAN=Math.max(4,Math.ceil(b.clientHeight/30));b.innerHTML=ppaBody(R);while(PPAN>4&&b.scrollHeight>b.clientHeight){PPAN--;b.innerHTML=ppaBody(R)}}PPAP=Math.floor(i/PPAN)+1;b.innerHTML=ppaBody(R)}
+addEventListener('resize',()=>{if(cur=='ppa')ppaFit()});
 const PPA_GN={DIA:'DIAN (ADUANA)',ICA:'ICA',INV:'INVIMA',PRE:'PREINSPECCIÓN',PNL:'POLICÍA ANTINARCÓTICOS',CFE:'VACIADO'};
 const PPA_CN={IMPORT:'IMPORTACIÓN',EXPORT:'EXPORTACIÓN',STORAGE:'ALMACENAMIENTO',TRANSSHIP:'TRANSBORDO',THROUGH:'TRÁNSITO'};
 function ppaQue(x){const fk=mN(x.fk),vac=/EMPTY|MTY/.test(fk);let t='CONTENEDOR'+(x._lg?' '+up(x._lg):'')+(vac?' VACÍO':fk==='BBK'||/BULK/.test(fk)?' CARGA SUELTA':' LLENO');
@@ -4497,7 +4501,8 @@ const pats=Object.keys(cnt).sort((a,b)=>last(a)-last(b)||cnt[b]-cnt[a]),nNo=R.fi
 const op=(k,t,n)=>`<option value="${esc(k)}" ${PPAF===k?'selected':''}>${t} (${n})</option>`;
 /* el filtro elegido se conserva en la lista aunque se quede sin contenedores */
 const ks=pats.map(p=>'P:'+p);if(PPAF.startsWith('P:')&&!ks.includes(PPAF))pats.push(PPAF.slice(2));
-const bar=`<div class="ppx"><select id="ppaf" aria-label="FILTRAR" onchange="PPAF=this.value;PPAP=1;go('ppa',1)">${op('','TODOS',R.length)}${pats.map(p=>op('P:'+p,esc(p),cnt[p]||0)).join('')}${op('NO','SIN UBICACIÓN',nNo)}${nSt||PPAF==='STK'?op('STK','EN STAKING',nSt):''}</select><input id="ppaq" type="search" aria-label="BUSCAR" placeholder="BUSCAR CONTENEDOR, TIPO, PATIO…" value="${esc(PPAQ)}" oninput="PPAQ=this.value;PPAP=1;document.getElementById('ppab').innerHTML=ppaBody()">${xl}</div>`;
+const bar=`<div class="ppx"><select id="ppaf" aria-label="FILTRAR" onchange="PPAF=this.value;PPAP=1;go('ppa',1)">${op('','TODOS',R.length)}${pats.map(p=>op('P:'+p,esc(p),cnt[p]||0)).join('')}${op('NO','SIN UBICACIÓN',nNo)}${nSt||PPAF==='STK'?op('STK','EN STAKING',nSt):''}</select><input id="ppaq" type="search" aria-label="BUSCAR" placeholder="BUSCAR CONTENEDOR, TIPO, PATIO…" value="${esc(PPAQ)}" oninput="PPAQ=this.value;PPAP=1;ppaFit()">${xl}</div>`;
+setTimeout(ppaFit,0);
 return`<div class="phw"><div class="card mc kfull phc">${bar}<div class="ppb" id="ppab">${ppaBody(R)}</div></div></div><div class="msg toast" id="m"></div>`}
 function ppaPag(p){PPAP=p;const b=document.getElementById('ppab');if(!b)return;b.innerHTML=ppaBody();b.scrollTop=0;if(b.getBoundingClientRect().top<0)b.scrollIntoView({block:'start'})}
 function ppaNav(tot){const np=Math.ceil(tot/PPAN),a=(PPAP-1)*PPAN+1,z=Math.min(tot,PPAP*PPAN);
