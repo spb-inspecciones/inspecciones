@@ -5727,8 +5727,13 @@ const g=go;go=function(k,live){if(!live)try{rcX()}catch(e){}return g.apply(this,
 <style id="plano-sin-mapa-telefono">
 @media (max-width:700px),(max-height:500px) and (pointer:coarse){#app .plw .plv,#app .plw .plup{display:none!important}}
 </style>
-<style>/* tarjetas unidas: sin espacio, separadas solo por una línea resaltada */
-html body #app .dual.dops,html body #app .dual.dops>.ucol,html body #app .mapw .mpg{gap:0!important}
-html body #app .dual.dops>.ucol>.card,html body #app .mapw .mpg>.msc{margin:0!important;border:1px solid var(--navy)!important;border-radius:0!important;box-shadow:none!important}
+<style>/* todas las tarjetas: separación corta y uniforme, con el mismo borde, radio y sombra */
+html body{--sep:#cddcee;--hueco:10px}
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]) body{--sep:var(--line)}}
+html body :is(.dual,.ucol,.mpg,.mpr,.sgd,.igr,.cfgg,.cfgc,.alg,.alw,.pfcards,.imd,.ppgrid){gap:var(--hueco)!important}
+html body :is(.card,.msc,.mpc,.ppc){border-color:var(--sep)!important;border-radius:12px!important;box-shadow:0 3px 12px rgba(11,58,110,.09)!important}
+html body :is(.card,.msc,.mpc){border-style:solid!important}
+html body :is(.dual,.ucol,.mpg,.mpr,.sgd,.igr,.cfgg,.cfgc,.alg,.alw,.pfcards,.imd,.ppgrid)>:is(.card,.msc,.mpc){margin:0!important}
+html body .card{margin-bottom:var(--hueco)}
 </style>
 </body></html>
