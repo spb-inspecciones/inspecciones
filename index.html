@@ -3870,7 +3870,7 @@ function mSetC(n){MCF=MCF==n?'':n;mRe()}
 function mClr(){MF='';MCF='';MQ='';MSF={};const q=document.getElementById('mapq');if(q)q.value='';const x=document.querySelector('#mapq+.fsx');if(x)x.hidden=true;mRe()}
 function mQ(v){MQ=up(v);const x=document.querySelector('#mapq+.fsx');if(x)x.hidden=!MQ;mRe()}
 /* v299 · datos de cada contenedor en la tarjeta del patio: GRUPO, OPERADOR PORTUARIO y AGENCIA (del Excel de N4 o del registro) */
-const M_PP=8,MPG={};
+let M_PP=8;const MPG={};
 function mPg(k,d){MPG[k]=(MPG[k]||0)+d;const y=scrollY;mRe();scrollTo(0,y)}
 function mUDat(u){const x=u&&u._x||{},g=mN(x.grp||u.grp||'');let o='',a='';try{o=pfOpN(x._op||u.opp||'')}catch(e){o=x._op||''}try{a=agNom(u.ag&&/[A-Z]{3}/i.test(u.ag)?u.ag:(x._ag||u.ag||''))}catch(e){a=u.ag||x._ag||''}
 return{g:({PRE:'PREINSP.',PNL:'ANTINARC.'})[g]||PYD_GN[g]||g||'-',o:up(String(o||'-')),a:up(String(a&&a!=='-'?a:'-'))}}
@@ -5737,9 +5737,36 @@ html body #app .mapw .mpg>.mfill{border:0!important;border-radius:0!important}
 
 /* MAPA: todas las tarjetas de patio con el mismo alto */
 @media (min-width:901px){
-html body #app .mapw .mpg{grid-auto-rows:1fr!important;flex:0 0 auto!important}
+html body #app .mapw .mpg{grid-auto-rows:minmax(0,1fr)!important;flex:0 0 auto!important}
 html body #app .mapw .mpg>.msc{height:auto;min-height:0!important}
 html body #app .mapw .msf{min-height:40px;box-sizing:border-box}
 }
 </style>
+<script>
+/* MAPA: ajusta las filas por tarjeta al alto de la pantalla (sin barra de desplazamiento) */
+(function(){
+let t=0;
+function mapFit(){
+  const g=document.querySelector('#app .mapw .mpg');if(!g)return;
+  if(innerWidth<=900){g.style.removeProperty('height');if(M_PP!==8){M_PP=8;mRe()}return}
+  const cards=[...g.querySelectorAll(':scope>.msc:not(.mfill)')];if(!cards.length)return;
+  const filas=new Set(cards.map(c=>c.offsetTop)).size;
+  let abajo=0;for(let e=g.parentElement;e&&e!==document.documentElement;e=e.parentElement){const s=getComputedStyle(e);abajo+=parseFloat(s.paddingBottom)+parseFloat(s.borderBottomWidth)+parseFloat(s.marginBottom)}
+  const alto=Math.floor(innerHeight-(g.getBoundingClientRect().top+scrollY)-abajo-2);
+  let fijo=0,fila=0;
+  cards.forEach(c=>{let f=c.offsetHeight-c.clientHeight;[...c.children].forEach(h=>{if(!h.classList.contains('msl'))f+=h.offsetHeight});
+    const th=c.querySelector('.mslh');if(th)f+=th.offsetHeight;fijo=Math.max(fijo,f);
+    c.querySelectorAll('.msl li:not(.mslh):not(.empty)').forEach(li=>fila=Math.max(fila,li.offsetHeight))});
+  if(!fila)return;
+  const n=Math.max(2,Math.min(20,Math.floor((alto/filas-fijo)/fila)));
+  if(n!==M_PP){M_PP=n;mRe();return}
+  /* si ni con 2 filas cabe, se deja el alto natural */
+  const h=(fijo+n*fila)*filas<=alto?alto+'px':'';
+  if(g.style.height!==h)g.style.height=h;
+}
+const pedir=()=>{clearTimeout(t);t=setTimeout(mapFit,80)};
+new MutationObserver(pedir).observe(document.getElementById('app'),{childList:true,subtree:true});
+addEventListener('resize',pedir);pedir();
+})();
+</script>
 </body></html>
