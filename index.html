@@ -5727,13 +5727,18 @@ const g=go;go=function(k,live){if(!live)try{rcX()}catch(e){}return g.apply(this,
 <style id="plano-sin-mapa-telefono">
 @media (max-width:700px),(max-height:500px) and (pointer:coarse){#app .plw .plv,#app .plw .plup{display:none!important}}
 </style>
-<style>/* todas las tarjetas: separación corta y uniforme, con el mismo borde, radio y sombra */
-html body{--sep:#cddcee;--hueco:10px}
-@media(prefers-color-scheme:dark){html:not([data-theme="light"]) body{--sep:var(--line)}}
-html body :is(.dual,.ucol,.mpg,.mpr,.sgd,.igr,.cfgg,.cfgc,.alg,.alw,.pfcards,.imd,.ppgrid){gap:var(--hueco)!important}
-html body :is(.card,.msc,.mpc,.ppc){border-color:var(--sep)!important;border-radius:12px!important;box-shadow:0 3px 12px rgba(11,58,110,.09)!important}
-html body :is(.card,.msc,.mpc){border-style:solid!important}
-html body :is(.dual,.ucol,.mpg,.mpr,.sgd,.igr,.cfgg,.cfgc,.alg,.alw,.pfcards,.imd,.ppgrid)>:is(.card,.msc,.mpc){margin:0!important}
-html body .card{margin-bottom:var(--hueco)}
+<style>/* tarjetas unidas: un solo marco corporativo, divisiones suaves y el acento de color de cada tarjeta */
+html body #app{--sep:#cddcee}
+@media(prefers-color-scheme:dark){html:not([data-theme="light"]) body #app{--sep:var(--line)}}
+html body #app .dual.dops,html body #app .mapw .mpg{gap:0!important;background:var(--surface);border:1px solid var(--sep);border-radius:14px;box-shadow:0 4px 18px rgba(11,58,110,.08);overflow:clip}
+html body #app .dual.dops>.ucol{gap:0!important}
+html body #app .dual.dops>.ucol>.card,html body #app .mapw .mpg>.msc{margin:0!important;border-width:3px 1px 1px 0!important;border-style:solid!important;border-right-color:var(--sep)!important;border-bottom-color:var(--sep)!important;border-radius:0!important;box-shadow:none!important}
+html body #app .mapw .mpg>.mfill{border:0!important;border-radius:0!important}
+
+/* MAPA: todas las tarjetas de patio con el mismo alto */
+@media (min-width:901px){
+html body #app .mapw .mpg{grid-auto-rows:1fr!important}
+html body #app .mapw .mpg>.msc{height:auto;min-height:414px!important}
+}
 </style>
 </body></html>
