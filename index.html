@@ -5737,8 +5737,9 @@ html body #app .mapw .mpg>.mfill{border:0!important;border-radius:0!important}
 
 /* MAPA: todas las tarjetas de patio con el mismo alto */
 @media (min-width:901px){
-html body #app .mapw .mpg{grid-auto-rows:1fr!important}
-html body #app .mapw .mpg>.msc{height:auto;min-height:414px!important}
+html body #app .mapw .mpg{grid-auto-rows:1fr!important;flex:0 0 auto!important}
+html body #app .mapw .mpg>.msc{height:auto;min-height:0!important}
+html body #app .mapw .msf{min-height:40px;box-sizing:border-box}
 }
 </style>
 </body></html>
