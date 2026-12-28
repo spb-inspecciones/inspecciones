@@ -3891,8 +3891,8 @@ const mUnits=()=>plnUnits().filter(u=>!mIsVac(u));function mPatsX(U){return opzC
 function ctlKey(n){return'@ctl:'+up(n)}
 function ctlSet(p){if(!YO||!isCtl())return;const t=Date.now();try{sessionStorage.setItem('spb_patio_t',t)}catch(x){}INSP_S[ctlKey(YO.n)]={p:p||'',t};inspKeep();inspPush()}
 function ctlSync(){if(!YO||!isCtl()||!PATIO||document.hidden)return;const r=INSP_S[ctlKey(YO.n)];let t=0;try{t=+sessionStorage.getItem('spb_patio_t')||0}catch(x){}if(!r||(r.p!==PATIO&&t>r.t))ctlSet(PATIO)}
-function mCtlPat(n,U){const N=up(n),L=D.log||[],R=INSP_S[ctlKey(n)];if(R)return R.p;for(const e of L){const m=up(e.m||'');if(!m.startsWith('CONTROLADOR '+N+' '))continue;if(/ SALIÓ DE /.test(m))return'';const k=m.match(/ INGRESÓ (?:AL PATIO|A) (.+?)(?: \(|$)/);if(k)return k[1].trim()}
-const u=(U||[]).concat(P.units||[]).filter(x=>x.op==n&&secOf(x)).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];return u?secOf(u):''}
+function mCtlPat(n,U){const N=up(n),L=D.log||[],R=INSP_S[ctlKey(n)];if(YO&&isCtl()&&up(YO.n)===N&&PATIO)return PATIO;if(R)return R.p;for(const e of L){const m=up(e.m||'');if(!m.startsWith('CONTROLADOR '+N+' '))continue;if(/ SALIÓ DE /.test(m))return'';const k=m.match(/ INGRESÓ (?:AL PATIO|A) (.+?)(?: \(|$)/);if(k)return k[1].trim()}
+return''}
 function mCtlAct(p,U){return mUsersCtl().filter(c=>c.on).map(c=>c.n).filter(n=>{const q=mCtlPat(n,U);return q&&(mN(q)===mN(p)||(opzFis(q)&&opzFis(p)))})}/* v264 · SIN SECTOR = contenedores que NO cumplen ninguna regla de la matriz o que cumplen reglas de PATIOS DISTINTOS
    (varias reglas del mismo patio no es conflicto). La tarjeta muestra cuántos hay de cada caso. */
 function opzSinR(){const c={NR:0,MU:0,NC:0};if(!PRG||!PRG.list)return c;PRG.list.forEach(x=>{const o=opzOf(x);if(o.z)return;if(/MÚLTIPLES/.test(o.src))c.MU++;else if(/NO CREADO/.test(o.src))c.NC++;else c.NR++});return c}
