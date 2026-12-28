@@ -5936,8 +5936,6 @@ for(const y of [112.5,340])for(const x of [101,323])g+=`<rect x="${x}" y="${y}" 
 /* cuarto frío del bloque A (los espacios de vehículos son posiciones: ver RF_POS) */
 g+='<rect x="93" y="17" width="68" height="70" fill="#e9eef4" stroke="#1c2b3a" stroke-width="1.6"/><path d="M93 41H151M93 64H151M151 17V87" stroke="#1c2b3a" fill="none"/><rect x="161" y="19" width="23" height="51" fill="#e9eef4" stroke="#1c2b3a"/><text x="122" y="55">CUARTO FRÍO</text>';
 for(const [b,y,from] of RF_BANDS){for(const x of [238.5,363.5])g+=`<rect x="${x}" y="${y-1}" width="10" height="${RF_ROWS*RF_H}" fill="#ffca08"/><text transform="translate(${x+7} ${y+RF_ROWS*RF_H/2}) rotate(-90)">RACK</text>`;
-/* pasillo central: separa los contenedores de las columnas 07 y 08 */
-g+=road(300,y-1,11,RF_ROWS*RF_H);
 g+=`<text x="11" y="${y+38}" style="font-size:11px">${b}</text>`}
 for(const p of RF_POS){if(rfBlk(p,BK)){g+=`<g class="rfoff" onclick="rfBkPos('${p.k}')"><title>${p.k} · BLOQUEADA · TOQUE PARA HABILITAR</title><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/><text class="rfn" x="${p.x+p.w/2}" y="${p.y+7.2}">${p.k}</text></g>`;continue}const u=M[p.k],c=['rfs'];if(u)c.push('on');if(u&&u===RFSEL)c.push('mv');if(q){if(u&&rfN(u).includes(q))c.push('hit');else c.push('dim')}else if((RFSF&&!(u&&PF_SEM[pfSemOf(SM,u)][2]===RFSF))||(RFFG&&!(u&&new RegExp(RFFG).test(GR.get(rfN(u))||''))))c.push('dim');
 const t=u?rfN(u).slice(p.sz===20?-6:-11):'';
