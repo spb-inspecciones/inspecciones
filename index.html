@@ -5905,7 +5905,7 @@ addEventListener('resize',()=>{seen=null;document.querySelectorAll('.mapdots').f
 <script>
 /* PATIO REEFER · plano según el dibujo del patio (coordenadas 482 × 445) */
 let RFZ=1,RFSEL='',RFQ='';/* RFSEL = contenedor tomado para ubicar o mover */
-const RF_COLS=[[19,44],[44,69],[80,104],[104,129],[143,168],[189,238],[249,298],[299,348],[360,409]];
+const RF_COLS=[[19,44],[44,69],[80,104],[104,129],[143,168],[189,238],[249,298],[313,362],[374,423]];
 const RF_BANDS=[['A',18.5,5],['B',131,0],['C',245,0],['D',359.5,0]];/* bloque, y inicial, primera columna */
 const RF_ROWS=6,RF_H=11.6;
 const RF_POS=(()=>{const L=[];for(const [b,y,from] of RF_BANDS)for(let c=from;c<RF_COLS.length;c++)for(let r=0;r<RF_ROWS;r++){const [x0,x1]=RF_COLS[c];L.push({k:b+'-'+String(c+1).padStart(2,'0')+'-'+(r+1),b,x:x0,y:y+r*RF_H,w:x1-x0,h:RF_H-1.4,sz:x1-x0<30?20:40,off:b!=='A'&&c<5})/* módulos 01 a 05 de B, C y D: desactivados */}
@@ -5930,12 +5930,14 @@ function rfKeyOf(M,id){const n=rfN(id);return Object.keys(M).find(k=>rfN(M[k])==
 function rfSvg(){const M=rfGet(),q=rfN(RFQ),SM=pfSemMap(),BK=rfBkM(),GR=new Map(rfExcel().map(o=>[rfN(o.id),String(o.grp).toUpperCase()]));
 const road=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#dde3ea" stroke="#33475b" stroke-width=".6"/>`;
 let g=road(8,8,465,6.5)+road(466,14.5,7,430)+road(8,438,458,6);
-for(const y of [101.5,122,216,236,330,350])g+=road(8,y,413,6.5);
+for(const y of [101.5,122,216,236,330,350])g+=road(8,y,422,6.5);
 for(const [y,h] of [[15,86],[108.5,13],[129,86],[243,86],[357,80]])g+=road(433,y,27,h);
 for(const y of [112.5,340])for(const x of [101,323])g+=`<rect x="${x}" y="${y}" width="5" height="5" fill="#33475b"/>`;
 /* cuarto frío del bloque A (los espacios de vehículos son posiciones: ver RF_POS) */
 g+='<rect x="93" y="17" width="68" height="70" fill="#e9eef4" stroke="#1c2b3a" stroke-width="1.6"/><path d="M93 41H151M93 64H151M151 17V87" stroke="#1c2b3a" fill="none"/><rect x="161" y="19" width="23" height="51" fill="#e9eef4" stroke="#1c2b3a"/><text x="122" y="55">CUARTO FRÍO</text>';
-for(const [b,y,from] of RF_BANDS){for(const x of [238.5,349.5])g+=`<rect x="${x}" y="${y-1}" width="10" height="${RF_ROWS*RF_H}" fill="#ffca08"/><text transform="translate(${x+7} ${y+RF_ROWS*RF_H/2}) rotate(-90)">RACK</text>`;
+for(const [b,y,from] of RF_BANDS){for(const x of [238.5,363.5])g+=`<rect x="${x}" y="${y-1}" width="10" height="${RF_ROWS*RF_H}" fill="#ffca08"/><text transform="translate(${x+7} ${y+RF_ROWS*RF_H/2}) rotate(-90)">RACK</text>`;
+/* pasillo central: separa los contenedores de las columnas 07 y 08 */
+g+=road(300,y-1,11,RF_ROWS*RF_H);
 g+=`<text x="11" y="${y+38}" style="font-size:11px">${b}</text>`}
 for(const p of RF_POS){if(rfBlk(p,BK)){g+=`<g class="rfoff" onclick="rfBkPos('${p.k}')"><title>${p.k} · BLOQUEADA · TOQUE PARA HABILITAR</title><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/><text class="rfn" x="${p.x+p.w/2}" y="${p.y+7.2}">${p.k}</text></g>`;continue}const u=M[p.k],c=['rfs'];if(u)c.push('on');if(u&&u===RFSEL)c.push('mv');if(q){if(u&&rfN(u).includes(q))c.push('hit');else c.push('dim')}else if((RFSF&&!(u&&PF_SEM[pfSemOf(SM,u)][2]===RFSF))||(RFFG&&!(u&&new RegExp(RFFG).test(GR.get(rfN(u))||''))))c.push('dim');
 const t=u?rfN(u).slice(p.sz===20?-6:-11):'';
@@ -5966,7 +5968,7 @@ function rfCtl(){const M=rfGet(),B=rfBkM();return`<div class="card pffc"><b>MOST
 <div class="card pfbkc"><b>BLOQUEO DE POSICIONES</b><small>TOQUE UNA POSICIÓN PARA BLOQUEARLA · ✓ = ZONA COMPLETA</small>${RF_ZB.map(([t,f],i)=>{const Z=RF_POS.filter(f),n=Z.filter(p=>rfBlk(p,B)).length,full=n&&Z.every(p=>rfBlk(p,B)||M[p.k]);return`<label class="pfbkr${n?' on':''}"><input type="checkbox" ${full?'checked':''} onchange="rfBkZ(${i})"><span class="pfbx"></span><span class="pfbkn">${t}</span><em>${n}/${Z.length}</em></label>`}).join('')}</div>`}
 function rfSemF(k){RFSF=RFSF===k?'':k;rfPaint()}
 /* la puerta va al lado contrario del RACK: en las columnas que tienen el rack a la derecha (06 y 08) se dibuja a la izquierda */
-function rfDot(SM,id,p){const d=PF_SEM[pfSemOf(SM,id)],izq=[238.5,349.5].some(x=>Math.abs(p.x+p.w-x)<2);return`<rect class="rfsm s-${d[2]}" x="${izq?p.x:p.x+p.w-2.6}" y="${p.y}" width="2.6" height="${p.h}" style="fill:${d[0]}"><title>ETAPA: ${d[1]}</title></rect>`}
+function rfDot(SM,id,p){const d=PF_SEM[pfSemOf(SM,id)],izq=[238.5,363.5].some(x=>Math.abs(p.x+p.w-x)<2);return`<rect class="rfsm s-${d[2]}" x="${izq?p.x:p.x+p.w-2.6}" y="${p.y}" width="2.6" height="${p.h}" style="fill:${d[0]}"><title>ETAPA: ${d[1]}</title></rect>`}
 function rfUnidades(){const L=rfExcel(),ids=new Set(L.map(o=>rfN(o.id)));Object.values(rfGet()).forEach(u=>{if(!ids.has(rfN(u)))L.push({id:u,lg:0})});return L}
 function rfSem(){return pfSemBar({list:rfUnidades()},pfSemMap()).replace(/pfSemF\(/g,'rfSemF(')}
 function rfPos(){const M=rfGet();return RF_USE.filter(p=>M[p.k]).length+' / '+RF_USE.length+' POSICIONES'}
