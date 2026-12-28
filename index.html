@@ -5745,4 +5745,24 @@ html body #app .mapw .msl li.empty{grid-row:1/-1;align-self:center;padding-top:0
 html body #app .mapw .msl li:last-child{border-bottom:0}
 @media (max-width:700px){html body #app .mapw .msl{grid-template-rows:22px repeat(8,minmax(36px,1fr))}}
 </style>
+<style>/* mapa de operación en una sola pantalla, sin barra de desplazamiento */
+@media (min-width:1301px){
+html body #app:has(.mapw){padding:6px 12px 8px!important}
+html body #app .mapw{height:var(--maph,auto);min-height:0;gap:8px}
+html body #app .mapw>.mhd{flex:0 0 auto;margin:0;padding-top:5px;padding-bottom:5px}
+html body #app .mapw>.mapb{flex:1;min-height:0;gap:8px}
+html body #app .mapw .mpg{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)!important}
+html body #app .mapw .mpg>.msc{min-height:0!important;overflow:hidden}
+html body #app .mapw .msh{padding:5px 12px 3px}
+html body #app .mapw .msc .msk{padding:3px 8px!important}
+html body #app .mapw .msc .msk button{padding:1px 0!important;grid-template-rows:auto auto}
+html body #app .mapw .msl{min-height:0;grid-template-rows:16px repeat(8,minmax(0,1fr))}
+html body #app .mapw .msl li{padding-top:0;padding-bottom:0;min-height:0;overflow:hidden}
+html body #app .mapw .mpg>.msc>.msf{min-height:32px;padding-top:3px;padding-bottom:3px}
+}
+</style>
+<script>/* alto disponible para el mapa según la pantalla */
+(()=>{let q=0;const fit=()=>{q=0;const m=document.querySelector('#app .mapw');if(!m)return;const h=Math.max(480,Math.floor(innerHeight-(m.getBoundingClientRect().top+scrollY)-10))+'px';if(m.style.getPropertyValue('--maph')!==h)m.style.setProperty('--maph',h)},run=()=>{if(!q)q=requestAnimationFrame(fit)};
+addEventListener('resize',run);new MutationObserver(run).observe(document.getElementById('app'),{childList:true,subtree:true});run()})();
+</script>
 </body></html>
