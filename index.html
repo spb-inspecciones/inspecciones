@@ -5908,6 +5908,8 @@ let RFZ=1,RFSEL='',RFQ='';/* RFSEL = contenedor tomado para ubicar o mover */
 const RF_COLS=[[19,44],[44,69],[80,104],[104,129],[143,168],[189,238],[249,298],[313,362],[374,423]];
 const RF_BANDS=[['A',18.5,5],['B',131,0],['C',245,0],['D',359.5,0]];/* bloque, y inicial, primera columna */
 const RF_ROWS=6,RF_H=11.6;
+/* nombres visibles de los bloques; por dentro las posiciones siguen guardadas como A, B, C y D */
+const RF_NOM={A:'B19',B:'B18',C:'B17',D:'B16'},rfL=k=>String(k).replace(/^[A-D](?=-|$)/,m=>RF_NOM[m]);
 const RF_POS=(()=>{const L=[];for(const [b,y,from] of RF_BANDS)for(let c=from;c<RF_COLS.length;c++)for(let r=0;r<RF_ROWS;r++){const [x0,x1]=RF_COLS[c];L.push({k:b+'-'+String(c+1).padStart(2,'0')+'-'+(r+1),b,x:x0,y:y+r*RF_H,w:x1-x0,h:RF_H-1.4,sz:x1-x0<30?20:40,off:b!=='A'&&c<5})/* módulos 01 a 05 de B, C y D: desactivados */}
 /* espacios de vehículos junto al cuarto frío; van al final para llenarse de últimos */
 [29,49,69].forEach((y,i)=>L.push({k:'A-V-'+(i+1),b:'A',x:18,y,w:75,h:10.2,sz:40}));return L})();
@@ -5917,7 +5919,7 @@ const rfBlk=(p,B)=>{const v=(B||rfBkM())[p.k];return v===undefined?!!p.off:!!v};
 let RF_USE=[];
 function rfRe(){const B=rfBkM();RF_USE=RF_POS.filter(p=>!rfBlk(p,B))}
 rfRe();
-const RF_ZB=[...['A','B','C','D'].flatMap(b=>b==='A'?[['BLOQUE A',p=>p.b==='A'&&!p.k.includes('-V-')]]:[['BLOQUE '+b+' · 01–05',p=>p.b===b&&+p.k.split('-')[1]<=5],['BLOQUE '+b+' · 06–09',p=>p.b===b&&+p.k.split('-')[1]>5]]),['CUARTO FRÍO',p=>p.k.includes('-V-')]];
+const RF_ZB=[...['A','B','C','D'].flatMap(b=>b==='A'?[['BLOQUE '+RF_NOM.A,p=>p.b==='A'&&!p.k.includes('-V-')]]:[['BLOQUE '+RF_NOM[b]+' · 01–05',p=>p.b===b&&+p.k.split('-')[1]<=5],['BLOQUE '+RF_NOM[b]+' · 06–09',p=>p.b===b&&+p.k.split('-')[1]>5]]),['CUARTO FRÍO',p=>p.k.includes('-V-')]];
 const RF_FG=[['','TODAS LAS UNIDADES'],['^DIAN','DIAN'],['^(ICA|INV)','ICA / INVIMA'],['^PRE','RECONOCIMIENTO'],['^VAC','VACIADOS']];
 var RFFG='';
 const rfN=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -5928,34 +5930,34 @@ function rfSet(m){try{localStorage.setItem('spb_rfpos',JSON.stringify(m))}catch(
 function rfExcel(){try{return pydUnits('REEFER').map(o=>({id:String(o.x._id||'').toUpperCase(),lg:parseInt(o.x._lg,10)||0,grp:o.x.grp||''})).filter((o,i,L)=>o.id&&L.findIndex(q=>rfN(q.id)===rfN(o.id))===i)}catch(e){return[]}}
 function rfKeyOf(M,id){const n=rfN(id);return Object.keys(M).find(k=>rfN(M[k])===n)||''}
 function rfSvg(){const M=rfGet(),q=rfN(RFQ),SM=pfSemMap(),BK=rfBkM(),GR=new Map(rfExcel().map(o=>[rfN(o.id),String(o.grp).toUpperCase()]));
-const road=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#dde3ea" stroke="#33475b" stroke-width=".6"/>`;
-let g=road(8,8,465,6.5)+road(466,14.5,7,430)+road(8,438,458,6);
+/* marca de agua a lo largo: RIELES en los horizontales; las barras del contorno van sin letras (los tramos muy cortos quedan sin letras) */
+const road=(x,y,w,h)=>{const v=h>w,L=v?h:w,cx=x+w/2,cy=y+h/2;return`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#dde3ea" stroke="#33475b" stroke-width=".6"/>`+(v||y===8||y===438?'':`<text transform="translate(${cx} ${cy})${v?' rotate(-90)':''}" y="1.7" textLength="${L*.7}" lengthAdjust="spacing" style="font-size:4.8px;font-weight:800;fill:#33475b;opacity:.35;text-anchor:middle;pointer-events:none">RIELES</text>`)};
+let g=road(8,8,445.5,6.5)+road(447,14.5,6.5,423.5)+road(8,438,445.5,6.5);
 for(const y of [101.5,122,216,236,330,350])g+=road(8,y,422,6.5);
-for(const [y,h] of [[15,86],[108.5,13],[129,86],[243,86],[357,80]])g+=road(433,y,27,h);
 for(const y of [112.5,340])for(const x of [101,323])g+=`<rect x="${x}" y="${y}" width="5" height="5" fill="#33475b"/>`;
 /* cuarto frío del bloque A (los espacios de vehículos son posiciones: ver RF_POS) */
 g+='<rect x="93" y="17" width="68" height="70" fill="#e9eef4" stroke="#1c2b3a" stroke-width="1.6"/><path d="M93 41H151M93 64H151M151 17V87" stroke="#1c2b3a" fill="none"/><rect x="161" y="19" width="23" height="51" fill="#e9eef4" stroke="#1c2b3a"/><text x="122" y="55">CUARTO FRÍO</text>';
 for(const [b,y,from] of RF_BANDS){for(const x of [238.5,363.5])g+=`<rect x="${x}" y="${y-1}" width="10" height="${RF_ROWS*RF_H}" fill="#ffca08"/><text transform="translate(${x+7} ${y+RF_ROWS*RF_H/2}) rotate(-90)">RACK</text>`;
-g+=`<text x="11" y="${y+38}" style="font-size:11px">${b}</text>`}
-for(const p of RF_POS){if(rfBlk(p,BK)){g+=`<g class="rfoff" onclick="rfBkPos('${p.k}')"><title>${p.k} · BLOQUEADA · TOQUE PARA HABILITAR</title><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/><text class="rfn" x="${p.x+p.w/2}" y="${p.y+7.2}">${p.k}</text></g>`;continue}const u=M[p.k],c=['rfs'];if(u)c.push('on');if(u&&u===RFSEL)c.push('mv');if(q){if(u&&rfN(u).includes(q))c.push('hit');else c.push('dim')}else if((RFSF&&!(u&&PF_SEM[pfSemOf(SM,u)][2]===RFSF))||(RFFG&&!(u&&new RegExp(RFFG).test(GR.get(rfN(u))||''))))c.push('dim');
+g+=`<text x="-10" y="${y+38}" style="font-size:11px;text-anchor:start">${RF_NOM[b]}</text>`}
+for(const p of RF_POS){if(rfBlk(p,BK)){g+=`<g class="rfoff" onclick="rfBkPos('${p.k}')"><title>${rfL(p.k)} · BLOQUEADA · TOQUE PARA HABILITAR</title><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/><text class="rfn" x="${p.x+p.w/2}" y="${p.y+7.2}">${rfL(p.k)}</text></g>`;continue}const u=M[p.k],c=['rfs'];if(u)c.push('on');if(u&&u===RFSEL)c.push('mv');if(q){if(u&&rfN(u).includes(q))c.push('hit');else c.push('dim')}else if((RFSF&&!(u&&PF_SEM[pfSemOf(SM,u)][2]===RFSF))||(RFFG&&!(u&&new RegExp(RFFG).test(GR.get(rfN(u))||''))))c.push('dim');
 const t=u?rfN(u).slice(p.sz===20?-6:-11):'';
-g+=`<g class="${c.join(' ')}" data-k="${p.k}" tabindex="0" role="button" aria-label="POSICIÓN ${p.k} ${u?esc(u):'LIBRE'}" onclick="rfTap('${p.k}',event)" ondblclick="rfDbl('${p.k}',event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();rfTap('${p.k}')}" ondragover="event.preventDefault()" ondrop="rfDrop(event,'${p.k}')"><title>${p.k} · ${p.sz}'${u?' · '+esc(u):' · LIBRE'}</title><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/><text ${u?'':'class="rfn" '}x="${p.x+p.w/2}" y="${p.y+7.2}">${u?esc(t):p.k}</text>${u?rfDot(SM,u,p):''}</g>`}
+g+=`<g class="${c.join(' ')}" data-k="${p.k}" tabindex="0" role="button" aria-label="POSICIÓN ${rfL(p.k)} ${u?esc(u):'LIBRE'}" onclick="rfTap('${p.k}',event)" ondblclick="rfDbl('${p.k}',event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();rfTap('${p.k}')}" ondragover="event.preventDefault()" ondrop="rfDrop(event,'${p.k}')"><title>${rfL(p.k)} · ${p.sz}'${u?' · '+esc(u):' · LIBRE'}</title><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/><text ${u?'':'class="rfn" '}x="${p.x+p.w/2}" y="${p.y+7.2}">${u?esc(t):rfL(p.k)}</text>${u?rfDot(SM,u,p):''}</g>`}
 return g}
 function rfKpi(){const M=rfGet(),n=RF_USE.filter(p=>M[p.k]).length;
-return`<span>OCUPADAS <b>${n}</b></span><span>LIBRES <b>${RF_USE.length-n}</b></span><span>TOTAL <b>${RF_USE.length}</b></span>`+RF_BANDS.map(([b])=>{const L=RF_USE.filter(p=>p.b===b);return`<span>BLOQUE ${b} <b>${L.filter(p=>M[p.k]).length}/${L.length}</b></span>`}).join('')}
+return`<span>OCUPADAS <b>${n}</b></span><span>LIBRES <b>${RF_USE.length-n}</b></span><span>TOTAL <b>${RF_USE.length}</b></span>`+RF_BANDS.map(([b])=>{const L=RF_USE.filter(p=>p.b===b);return`<span>BLOQUE ${RF_NOM[b]} <b>${L.filter(p=>M[p.k]).length}/${L.length}</b></span>`}).join('')}
 function rfSide(){const M=rfGet(),valid=new Set(RF_USE.map(p=>p.k)),put=new Set(Object.entries(M).filter(([k])=>valid.has(k)).map(([,u])=>rfN(u)));
 const pend=rfExcel().filter(o=>!put.has(rfN(o.id))),lost=Object.entries(M).filter(([k])=>!valid.has(k));
 const item=(id,info)=>`<button type="button" class="${id===RFSEL?'sel':''}" data-id="${esc(id)}" onclick="rfPick(this.dataset.id)" ${rfCan()?'draggable="true"':''}><span>${esc(id)}</span><small>${info}</small></button>`;
-return(lost.length?`<h4>REUBICAR (${lost.length})</h4><p>ESTABAN EN POSICIONES QUE NO EXISTEN EN EL DIBUJO.</p>`+lost.map(([k,u])=>item(u,esc(k))).join(''):'')+`<h4>SIN UBICAR (${pend.length})</h4>`+(pend.length?'<p>LIBERADOS A MANO O SIN CUPO DE SU TAMAÑO.</p>':'')+(pend.length?pend.map(o=>item(o.id,(o.lg?o.lg+"' ":'')+esc(o.grp))).join(''):`<p>${rfExcel().length?'TODOS LOS CONTENEDORES ESTÁN UBICADOS.':'SIN CONTENEDORES DEL EXCEL. CÁRGUELO EN EL PLANO OPERATIVO, O TOQUE UNA POSICIÓN Y ESCRIBA EL NÚMERO.'}</p>`)}
+return(lost.length?`<h4>REUBICAR (${lost.length})</h4><p>ESTABAN EN POSICIONES QUE NO EXISTEN EN EL DIBUJO.</p>`+lost.map(([k,u])=>item(u,esc(rfL(k)))).join(''):'')+`<h4>SIN UBICAR (${pend.length})</h4>`+(pend.length?'<p>LIBERADOS A MANO O SIN CUPO DE SU TAMAÑO.</p>':'')+(pend.length?pend.map(o=>item(o.id,(o.lg?o.lg+"' ":'')+esc(o.grp))).join(''):`<p>${rfExcel().length?'TODOS LOS CONTENEDORES ESTÁN UBICADOS.':'SIN CONTENEDORES DEL EXCEL. CÁRGUELO EN EL PLANO OPERATIVO, O TOQUE UNA POSICIÓN Y ESCRIBA EL NÚMERO.'}</p>`)}
 function rfMsg(){return RFSEL?`<div class="rfmsg"><span>TOQUE LA POSICIÓN PARA ${esc(RFSEL)}</span><button type="button" class="btn alt sm" onclick="rfPick('')">CANCELAR</button></div>`:''}
 /* REEFER con la misma plantilla y semáforos del PLANO FISCALIZACIÓN */
 var RFSF='';
 function rfBkSet(L,v){const B=rfBkM();L.forEach(p=>B[p.k]=v);try{localStorage.setItem('spb_rfbk',JSON.stringify(B))}catch(e){return ok('NO SE PUDO GUARDAR EN ESTE EQUIPO.',1)}rfRe();rfPaint()}
 const rfBkOk=()=>typeof pfCanBk==='function'?!!pfCanBk():rfCan();
-function rfBkPos(k){if(!rfBkOk())return ok('SU ROL SOLO PUEDE VISUALIZAR EL PLANO.',1);const p=RF_POS.find(q=>q.k===k),v=!rfBlk(p);if(v&&rfGet()[k])return;rfBkSet([p],v);try{LOG('PLANO REEFER: '+k+(v?' BLOQUEADA':' HABILITADA'))}catch(e){}}
+function rfBkPos(k){if(!rfBkOk())return ok('SU ROL SOLO PUEDE VISUALIZAR EL PLANO.',1);const p=RF_POS.find(q=>q.k===k),v=!rfBlk(p);if(v&&rfGet()[k])return;rfBkSet([p],v);try{LOG('PLANO REEFER: '+rfL(k)+(v?' BLOQUEADA':' HABILITADA'))}catch(e){}}
 /* por zona: bloquea las libres; si ya no queda ninguna libre, habilita la zona completa. Las ocupadas no se tocan */
 function rfBkZ(i){if(!rfBkOk())return rfPaint(),ok('SU ROL SOLO PUEDE VISUALIZAR EL PLANO.',1);const M=rfGet(),Z=RF_POS.filter(RF_ZB[i][1]),libres=Z.filter(p=>!M[p.k]&&!rfBlk(p)),v=libres.length>0;rfBkSet(v?libres:Z,v);try{LOG('PLANO REEFER: '+RF_ZB[i][0]+(v?' BLOQUEADA':' HABILITADA'))}catch(e){}}
-function rfFilas(){const M=rfGet(),SM=pfSemMap();return rfUnidades().map(o=>{const k=rfKeyOf(M,o.id),d=PF_SEM[pfSemOf(SM,o.id)];return{id:o.id,g:o.grp||'—',t:o.lg?o.lg+"'":'—',k:k||'SIN UBICAR',e:d[1],c:d[0]}}).sort((a,b)=>a.g.localeCompare(b.g)||a.id.localeCompare(b.id))}
+function rfFilas(){const M=rfGet(),SM=pfSemMap();return rfUnidades().map(o=>{const k=rfKeyOf(M,o.id),d=PF_SEM[pfSemOf(SM,o.id)];return{id:o.id,g:o.grp||'—',t:o.lg?o.lg+"'":'—',k:rfL(k)||'SIN UBICAR',e:d[1],c:d[0]}}).sort((a,b)=>a.g.localeCompare(b.g)||a.id.localeCompare(b.id))}
 function rfTabla(){const L=rfFilas();return`<b>LISTA DE CONTENEDORES (${L.length})</b><table><thead><tr><th>UNIDAD</th><th>TIPO</th><th>TAMAÑO</th><th>UBIC.</th><th>ETAPA</th></tr></thead><tbody>${L.map(r=>`<tr data-id="${esc(r.id)}" onclick="document.getElementById('rfq').value=this.dataset.id;rfFind(this.dataset.id)"><td>${esc(r.id)}</td><td>${esc(r.g)}</td><td>${r.t}</td><td>${r.k}</td><td><i style="background:${r.c}"></i>${r.e}</td></tr>`).join('')||'<tr><td colspan="5">SIN CONTENEDORES.</td></tr>'}</tbody></table>`}
 function rfRep(){const w=window.open('','_blank');if(!w)return ok('PERMITA LAS VENTANAS EMERGENTES PARA VER EL REPORTE.',1);
 w.document.write('<!DOCTYPE html><title>REPORTE REEFER</title><style>body{font:11px Arial}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:4px 6px;text-align:left}i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style><h2>REPORTE REEFER · '+new Date().toLocaleDateString('es-CO')+' · '+rfPos()+'</h2>'+rfTabla());w.document.close();setTimeout(()=>w.print(),500)}
@@ -5984,8 +5986,8 @@ return`<div class="pfw"><div class="pfone"><div class="card pfmain"><div class="
 <div class="card pfpw pfcorp pfnobn"><div class="pfbody rfbody"><aside class="pfside"><div class="pfsdi"><div id="rftot">${rfTot()}</div><div id="rfctl">${rfCtl()}</div>
 <div class="pflg pfcv"><b>CONVENCIONES</b>${lg('background:#fff;box-shadow:inset -5px 0 0 #0b3a6e','PUERTA = SEMÁFORO')}${lg('background:#005AAB','OCUPADA')}${lg('background:#eef3f9','LIBRE')}${lg('background:#c9ced6','BLOQUEADA')}${Object.values(PF_SEM).slice(0,4).map(d=>lg('border-radius:50%;width:12px;background:'+d[0],d[1])).join('')}</div><div class="rfside" id="rfside" ondragstart="rfDrag(event)">${rfSide()}</div></div></aside>
 <div class="rfmain"><div id="rfmsg">${rfMsg()}</div>
-<div class="rfbox" id="rfbox"><svg id="rfsvg" style="width:${rfW()}" viewBox="0 0 482 450" aria-label="PLANO DEL PATIO REEFER">${rfSvg()}</svg></div><div class="rflst" id="rflst">${rfTabla()}</div></div></div></div></div></div><div class="msg toast" id="m"></div>`}
-function rfW(){return RFZ===1?'min(100%,calc(78vh * 1.071))':RFZ*100+'%'}
+<div class="rfbox" id="rfbox"><svg id="rfsvg" style="width:${rfW()}" viewBox="-14 0 476 450" aria-label="PLANO DEL PATIO REEFER">${rfSvg()}</svg></div><div class="rflst" id="rflst">${rfTabla()}</div></div></div></div></div></div><div class="msg toast" id="m"></div>`}
+function rfW(){return RFZ===1?'min(100%,calc(78vh * 1.058))':RFZ*100+'%'}
 function rfZoom(z){RFZ=Math.max(1,Math.min(5,z));if(RFZ<1.2)RFZ=1;const s=document.getElementById('rfsvg');if(s)s.style.width=rfW();const a=document.getElementById('rfaj');if(a)a.classList.toggle('rfno',!(RFZ>1))}
 function rfPaint(){const s=document.getElementById('rfsvg');if(!s)return;rfRe();rfAuto();document.getElementById('rflst').innerHTML=rfTabla();document.getElementById('rfctl').innerHTML=rfCtl();s.innerHTML=rfSvg();document.getElementById('rfmsg').innerHTML=rfMsg();document.getElementById('rfside').innerHTML=rfSide();document.getElementById('rftot').innerHTML=rfTot();document.getElementById('rfsem').innerHTML=rfSem();document.getElementById('rfposn').textContent=rfPos()}
 function rfPick(id){if(id&&!rfCan())return ok('SU ROL SOLO PUEDE VISUALIZAR EL PLANO.',1);RFSEL=RFSEL===id?'':id;RFQ='';const q=document.getElementById('rfq');if(q)q.value='';rfPaint()}
@@ -6003,26 +6005,26 @@ const put=new Set(Object.values(M).map(rfN));
 for(const o of U){const n=rfN(o.id);if(put.has(n)||free.has(n))continue;
 const libre=sz=>RF_USE.find(p=>p.sz===sz&&!M[p.k]),p=o.lg===20?libre(20)||libre(40):libre(40);
 if(!p)continue;M[p.k]=o.id;put.add(n);auto.add(n);ch=true;
-try{LOG('PLANO REEFER: '+o.id+' UBICADO AUTOMÁTICAMENTE EN '+p.k)}catch(e){}}
+try{LOG('PLANO REEFER: '+o.id+' UBICADO AUTOMÁTICAMENTE EN '+rfL(p.k))}catch(e){}}
 for(const u of Object.values(M)){const n=rfN(u);if(ids.has(n)&&!auto.has(n)){auto.add(n);ch=true}}
 if(ch){rfSet(M);rfKeep('spb_rfauto',auto)}}
 /* pone (o intercambia) un contenedor en la posición k */
 function rfPlace(id,k){const F=rfList('spb_rffree');if(F.delete(rfN(id)))rfKeep('spb_rffree',F);const M=rfGet(),from=rfKeyOf(M,id),other=M[k];if(from===k)return;if(from)delete M[from];if(other&&from)M[from]=other;M[k]=id;rfSet(M);
-try{LOG('PLANO REEFER: '+id+' UBICADO EN '+k+(other?(from?' (INTERCAMBIO CON '+other+')':' (SALE '+other+')'):''))}catch(e){}}
-function rfTry(id,k){if(!rfCan())return ok('SU ROL SOLO PUEDE VISUALIZAR EL PLANO.',1);if(!RF_USE.some(q=>q.k===k))return ok('LA POSICIÓN '+k+' ESTÁ BLOQUEADA.',1);const M=rfGet(),p=RF_POS.find(q=>q.k===k),o=rfExcel().find(q=>rfN(q.id)===rfN(id));
-if(M[k]&&rfN(M[k])!==rfN(id)&&!rfKeyOf(M,id))return ok('LA POSICIÓN '+k+' ESTÁ OCUPADA POR '+M[k]+'. LIBÉRELA PRIMERO.',1);
-rfPlace(id,k);RFSEL='';rfPaint();ok(o&&o.lg>20&&p.sz===20?'ATENCIÓN: '+id+' ES DE '+o.lg+"' Y "+k+" ES UNA POSICIÓN DE 20'.":id+' UBICADO EN '+k+'.',!!(o&&o.lg>20&&p.sz===20))}
+try{LOG('PLANO REEFER: '+id+' UBICADO EN '+rfL(k)+(other?(from?' (INTERCAMBIO CON '+other+')':' (SALE '+other+')'):''))}catch(e){}}
+function rfTry(id,k){if(!rfCan())return ok('SU ROL SOLO PUEDE VISUALIZAR EL PLANO.',1);if(!RF_USE.some(q=>q.k===k))return ok('LA POSICIÓN '+rfL(k)+' ESTÁ BLOQUEADA.',1);const M=rfGet(),p=RF_POS.find(q=>q.k===k),o=rfExcel().find(q=>rfN(q.id)===rfN(id));
+if(M[k]&&rfN(M[k])!==rfN(id)&&!rfKeyOf(M,id))return ok('LA POSICIÓN '+rfL(k)+' ESTÁ OCUPADA POR '+M[k]+'. LIBÉRELA PRIMERO.',1);
+rfPlace(id,k);RFSEL='';rfPaint();ok(o&&o.lg>20&&p.sz===20?'ATENCIÓN: '+id+' ES DE '+o.lg+"' Y "+rfL(k)+" ES UNA POSICIÓN DE 20'.":id+' UBICADO EN '+rfL(k)+'.',!!(o&&o.lg>20&&p.sz===20))}
 function rfTap(k,e){const box=document.getElementById('rfbox');
 if(e&&RFZ===1&&innerWidth<=600){const r=box.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;rfZoom(4);box.scrollTo(box.scrollWidth*fx-r.width/2,box.scrollHeight*fy-box.clientHeight/2);return}
 if(RFSEL)return rfTry(RFSEL,k);
-const u=rfGet()[k]||'',p=RF_POS.find(q=>q.k===k),t='POSICIÓN '+k+' · '+p.sz+"'";
+const u=rfGet()[k]||'',p=RF_POS.find(q=>q.k===k),t='POSICIÓN '+rfL(k)+' · '+p.sz+"'";
 if(u){if(!e)rfDbl(k);return}/* posición ocupada: sin ventana; doble clic (o Enter) abre la tarjeta */
 rfBkPos(k)}
 function rfDbl(k,e){if(e){e.preventDefault();e.stopPropagation()}const u=rfGet()[k];if(!u||RFSEL||plMvNo())return;
 if(mvIdx(mvK(u))<0)return ok(u+' NO ESTÁ EN EL EXCEL CARGADO; NO SE PUEDE MOVER A OTRO PATIO.',1);
 mvPop(mvK(u),'pyd',e?e.clientX:innerWidth/2,e?e.clientY:innerHeight/2)}
 function rfSave(k){const u=document.getElementById('rfin').value.trim().toUpperCase();if(!u)return dErr('ESCRIBA EL CONTENEDOR.');dlgX();rfTry(u,k)}
-function rfFree(k){if(!rfCan())return;const M=rfGet(),u=M[k];const F=rfList('spb_rffree');F.add(rfN(u));rfKeep('spb_rffree',F);delete M[k];rfSet(M);try{LOG('PLANO REEFER: '+u+' SALE DE '+k)}catch(e){}dlgX();rfPaint()}
+function rfFree(k){if(!rfCan())return;const M=rfGet(),u=M[k];const F=rfList('spb_rffree');F.add(rfN(u));rfKeep('spb_rffree',F);delete M[k];rfSet(M);try{LOG('PLANO REEFER: '+u+' SALE DE '+rfL(k))}catch(e){}dlgX();rfPaint()}
 function rfDrag(e){const el=e.target.closest&&e.target.closest('[data-id],[data-k]');if(!el||!rfCan())return;const id=el.dataset.id||rfGet()[el.dataset.k];if(id)e.dataTransfer.setData('text/plain',id)}
 function rfDrop(e,k){e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(id)rfTry(id,k)}
 /* arrastrar con el mouse un contenedor ya ubicado (el SVG no admite arrastre nativo) */
