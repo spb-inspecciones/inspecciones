@@ -5870,6 +5870,14 @@ addEventListener('resize',()=>{seen=null;document.querySelectorAll('.mapdots').f
 .rfbox .rfoff text{pointer-events:none}#rfctl{display:flex;flex-direction:column;gap:10px}
 .rfcard{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface)}.rfcard>b,.rfcard>small{display:block;font-size:11px;color:var(--mute);margin-bottom:4px}.rfcard>small{font-size:9.5px}
 .rfcard label{display:flex;align-items:center;gap:8px;padding:6px 8px;margin-top:4px;border:1px solid var(--line);border-radius:8px;font-size:11px;font-weight:800;cursor:pointer}.rfcard label.on{border-color:#005AAB;background:rgba(0,90,171,.1)}.rfcard label.bk{border-color:#e7a5a0;background:rgba(217,48,37,.08)}.rfcard em{margin-left:auto;font-style:normal;color:var(--mute)}
+.pfw .pfbody.rfbody{grid-template-columns:270px minmax(0,1fr)!important}
+.rfbody .pfsdi{gap:8px}.rfbody .pfsdi>*{flex:none}.rfbody #rfctl{gap:8px}
+.rfbody .rftot,.rfbody .rfcard,.rfbody .pflg,.rfbody .rfside{background:#fff;border:1px solid #d6e2ef;border-radius:12px;padding:8px 10px;margin:0}
+.rfbody .rftot em{background:#eef4fb;border-radius:8px;padding:3px 9px}.rfbody .rftot span b{font-size:19px;line-height:1.1}
+.rfbody .rfcard label{gap:8px;justify-content:flex-start;text-align:left;margin-top:3px;padding:0 8px;height:27px;white-space:nowrap;font-size:10.5px}
+.rfbody .rfcard input{width:13px!important;height:13px!important;min-height:0!important;margin:0!important;padding:0!important;flex:none}
+.rfbody .rfcard label:has([type=radio]){border-color:transparent}.rfbody .rfcard label.on{border-color:#9cc0e6}
+.rfbody .pflg{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font-size:9.5px}.rfbody .pflg>b{grid-column:1/-1}
 .rfbtn{margin-bottom:8px;width:100%}
 .rfbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
 .rfbar h3{margin:0 auto 0 0;color:var(--navy);font-size:15px}
@@ -5912,7 +5920,7 @@ const rfBlk=(p,B)=>{const v=(B||rfBkM())[p.k];return v===undefined?!!p.off:!!v};
 let RF_USE=[];
 function rfRe(){const B=rfBkM();RF_USE=RF_POS.filter(p=>!rfBlk(p,B))}
 rfRe();
-const RF_ZB=[...['A','B','C','D'].flatMap(b=>b==='A'?[['BLOQUE A',p=>p.b==='A'&&!p.k.includes('-V-')]]:[['BLOQUE '+b+' · MÓD. 01–05',p=>p.b===b&&+p.k.split('-')[1]<=5],['BLOQUE '+b+' · MÓD. 06–09',p=>p.b===b&&+p.k.split('-')[1]>5]]),['VEHÍCULOS (CUARTO FRÍO)',p=>p.k.includes('-V-')]];
+const RF_ZB=[...['A','B','C','D'].flatMap(b=>b==='A'?[['BLOQUE A',p=>p.b==='A'&&!p.k.includes('-V-')]]:[['BLOQUE '+b+' · 01–05',p=>p.b===b&&+p.k.split('-')[1]<=5],['BLOQUE '+b+' · 06–09',p=>p.b===b&&+p.k.split('-')[1]>5]]),['VEHÍCULOS',p=>p.k.includes('-V-')]];
 const RF_FG=[['','TODAS LAS UNIDADES'],['^DIAN','DIAN'],['^(ICA|INV)','ICA / INVIMA'],['^PRE','RECONOCIMIENTO'],['^VAC','VACIADOS']];
 var RFFG='';
 const rfN=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -5968,8 +5976,8 @@ return`<div class="pfw"><div class="pfone"><div class="card pfmain"><div class="
 <label class="pfts"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><input id="rfq" class="pfq" type="search" placeholder="BUSCAR UNIDAD" autocomplete="off" aria-label="BUSCAR UNIDAD" oninput="rfFind(this.value)"></label>
 <div class="pftd pftr"><div class="pfob"><span id="rfsem">${rfSem()}</span><button type="button" class="btn sm" onclick="rfPrint()">⬇ IMPRIMIR PLANO</button></div></div>
 <div class="pfnav"><span class="phtag" id="rfposn">${rfPos()}</span><button type="button" class="btn alt sm" onclick="go('${back}')">‹ PLANO OPERATIVO</button></div></div></div>
-<div class="card pfpw pfcorp pfnobn"><div class="pfbody"><aside class="pfside"><div class="pfsdi"><div id="rftot">${rfTot()}</div><div id="rfctl">${rfCtl()}</div><div class="rfside" id="rfside" ondragstart="rfDrag(event)">${rfSide()}</div>
-<div class="pflg pfcv"><b>CONVENCIONES</b>${lg('background:#fff;box-shadow:inset -5px 0 0 #0b3a6e','PUERTA = SEMÁFORO')}${lg('background:#005AAB','OCUPADA')}${lg('background:#eef3f9','LIBRE')}${lg('background:#c9ced6','BLOQUEADA')}${Object.values(PF_SEM).slice(0,4).map(d=>lg('border-radius:50%;width:12px;background:'+d[0],d[1])).join('')}</div></div></aside>
+<div class="card pfpw pfcorp pfnobn"><div class="pfbody rfbody"><aside class="pfside"><div class="pfsdi"><div id="rftot">${rfTot()}</div><div id="rfctl">${rfCtl()}</div>
+<div class="pflg pfcv"><b>CONVENCIONES</b>${lg('background:#fff;box-shadow:inset -5px 0 0 #0b3a6e','PUERTA = SEMÁFORO')}${lg('background:#005AAB','OCUPADA')}${lg('background:#eef3f9','LIBRE')}${lg('background:#c9ced6','BLOQUEADA')}${Object.values(PF_SEM).slice(0,4).map(d=>lg('border-radius:50%;width:12px;background:'+d[0],d[1])).join('')}</div><div class="rfside" id="rfside" ondragstart="rfDrag(event)">${rfSide()}</div></div></aside>
 <div class="rfmain"><div class="rfbar"><div class="rfkpi" id="rfkpi">${rfKpi()}</div><button type="button" class="btn alt sm" onclick="rfZoom(RFZ/1.5)" aria-label="ALEJAR">−</button><button type="button" class="btn alt sm" onclick="rfZoom(1)">AJUSTAR</button><button type="button" class="btn alt sm" onclick="rfZoom(RFZ*1.5)" aria-label="ACERCAR">+</button></div><div id="rfmsg">${rfMsg()}</div>
 <div class="rfbox" id="rfbox"><svg id="rfsvg" style="width:${rfW()}" viewBox="0 0 482 450" aria-label="PLANO DEL PATIO REEFER">${rfSvg()}</svg></div></div></div></div></div></div><div class="msg toast" id="m"></div>`}
 function rfW(){return RFZ===1?'min(100%,calc(78vh * 1.071))':RFZ*100+'%'}
