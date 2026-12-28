@@ -5771,4 +5771,36 @@ html body #app .mapw .mpg>.msc>.msf{min-height:32px;padding-top:3px;padding-bott
 (()=>{let q=0;const fit=()=>{q=0;const m=document.querySelector('#app .mapw');if(!m)return;const h=Math.max(480,Math.floor(innerHeight-(m.getBoundingClientRect().top+scrollY)-10))+'px';if(m.style.getPropertyValue('--maph')!==h)m.style.setProperty('--maph',h)},run=()=>{if(!q)q=requestAnimationFrame(fit)};
 addEventListener('resize',run);new MutationObserver(run).observe(document.getElementById('app'),{childList:true,subtree:true});run()})();
 </script>
+<style>/* MAPA en teléfono: sin barra superior y un patio por pantalla en carrusel */
+@media(max-width:700px),(max-height:500px) and (pointer:coarse){
+html body #app .mapw{min-height:0;gap:8px;min-width:0}
+html body #app .mapw>.mhd{display:none!important}
+html body #app .mapw .mapb{min-width:0}
+html body #app .mapw .mpg{display:flex!important;align-items:stretch;gap:10px!important;overflow-x:auto!important;overflow-y:hidden!important;background:none!important;border:0!important;box-shadow:none!important;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;position:relative;flex:none!important;height:var(--mch,70vh)}
+html body #app .mapw .mpg::-webkit-scrollbar{display:none}
+html body #app .mapw .mpg>.msc{flex:0 0 100%;width:100%;min-width:0;height:100%!important;min-height:0;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;overflow-y:auto!important;border:1px solid var(--line)!important;border-radius:14px!important;background:var(--surface)!important}
+html body #app .mapw .mpg>.msc>*{flex-shrink:0}
+html body #app .mapw .mpg>.msc>.msl{flex:1 0 auto}
+html body #app .mapw .mpg>.msc>.msf{margin-top:auto}
+html body #app .mapw .mpg>.mfill{display:none!important}
+html body #app .mapdots{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;height:22px}
+html body #app .mapdots button{all:unset;width:22px;height:22px;display:grid;place-items:center;cursor:pointer}
+html body #app .mapdots button::before{content:"";width:8px;height:8px;border-radius:99px;background:var(--line)}
+html body #app .mapdots button.on::before{width:18px;background:var(--blue)}
+}
+@media(min-width:701px) and (min-height:501px),(min-width:701px) and (pointer:fine){.mapdots{display:none}}
+</style>
+<style>@media(max-width:700px){html body #app .mapw .msh{flex-wrap:wrap}html body #app .mapw .msn{flex:1 1 0;min-width:140px}html body #app .mapw .msn b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}html body #app .mapw .msl li.mslh{min-height:0!important}}</style>
+<script>
+/* carrusel de patios (teléfono): puntos, alto ajustado a la pantalla y se conserva el patio al actualizar */
+(function(){const mq=matchMedia('(max-width:700px),(max-height:500px) and (pointer:coarse)');let key='',seen=null;
+const cards=g=>[...g.querySelectorAll(':scope>.msc:not(.mfill)')];
+function mark(g){const C=cards(g);if(!C.length)return;const i=Math.max(0,Math.min(C.length-1,Math.round(g.scrollLeft/(C[0].offsetWidth+10))));key=C[i].dataset.k;const d=g.parentNode.querySelector('.mapdots');if(d)[...d.children].forEach((b,j)=>b.classList.toggle('on',j===i))}
+function fit(g){const h=innerHeight-(g.getBoundingClientRect().top+scrollY)-44;g.style.setProperty('--mch',Math.max(420,h)+'px')}
+function setup(){const g=document.querySelector('#app .mapw .mpg');if(!g||g===seen||!mq.matches)return;seen=g;const C=cards(g);if(!C.length)return;
+const d=document.createElement('div');d.className='mapdots';C.forEach(c=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','VER '+(c.dataset.k==='_'?'SIN SECTOR':c.dataset.k));b.onclick=()=>g.scrollTo({left:c.offsetLeft,behavior:'smooth'});d.appendChild(b)});g.after(d);
+fit(g);const t=C.find(c=>c.dataset.k===key);if(t)g.scrollLeft=t.offsetLeft;mark(g);g.addEventListener('scroll',()=>{if(g.isConnected)mark(g)},{passive:true})}
+new MutationObserver(setup).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
+addEventListener('resize',()=>{seen=null;document.querySelectorAll('.mapdots').forEach(e=>e.remove());setup()});setup()})();
+</script>
 </body></html>
