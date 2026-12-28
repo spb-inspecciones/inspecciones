@@ -5883,6 +5883,7 @@ addEventListener('resize',()=>{seen=null;document.querySelectorAll('.mapdots').f
 .rfs.on rect{fill:#005AAB;stroke:#003B73}.rfs.mv rect,.rfs.hit rect{fill:#FFCA08;stroke:#3A2C00;stroke-width:1.6}
 .rfs.hit rect{animation:rfblink 1s ease-in-out infinite}@keyframes rfblink{50%{fill:#ff8a00}}
 .rfs.dim{opacity:.3}
+.rfoff{opacity:.45;cursor:not-allowed}.rfoff rect{fill:#c9ced6;stroke:#8696a8;stroke-width:.6;stroke-dasharray:2 1.5}
 .rfbox text{font:700 5.6px Montserrat,system-ui,sans-serif;fill:#33475b;pointer-events:none;text-anchor:middle}
 .rfbox .rfs.on text{fill:#fff}.rfbox .rfs.mv text,.rfbox .rfs.hit text{fill:#3A2C00}
 .rfbox text.rfn{fill:#8696a8;font-size:4.6px}
@@ -5894,7 +5895,8 @@ let RFZ=1,RFSEL='',RFQ='';/* RFSEL = contenedor tomado para ubicar o mover */
 const RF_COLS=[[19,44],[44,69],[80,104],[104,129],[143,168],[189,238],[249,298],[299,348],[360,409]];
 const RF_BANDS=[['A',18.5,5],['B',131,0],['C',245,0],['D',359.5,0]];/* bloque, y inicial, primera columna */
 const RF_ROWS=6,RF_H=11.6;
-const RF_POS=(()=>{const L=[];for(const [b,y,from] of RF_BANDS)for(let c=from;c<RF_COLS.length;c++)for(let r=0;r<RF_ROWS;r++){const [x0,x1]=RF_COLS[c];L.push({k:b+'-'+String(c+1).padStart(2,'0')+'-'+(r+1),b,x:x0,y:y+r*RF_H,w:x1-x0,h:RF_H-1.4,sz:x1-x0<30?20:40})}return L})();
+const RF_POS=(()=>{const L=[];for(const [b,y,from] of RF_BANDS)for(let c=from;c<RF_COLS.length;c++)for(let r=0;r<RF_ROWS;r++){const [x0,x1]=RF_COLS[c];L.push({k:b+'-'+String(c+1).padStart(2,'0')+'-'+(r+1),b,x:x0,y:y+r*RF_H,w:x1-x0,h:RF_H-1.4,sz:x1-x0<30?20:40,off:b!=='A'&&c<5})/* módulos 01 a 05 de B, C y D: desactivados */}return L})();
+const RF_USE=RF_POS.filter(p=>!p.off);
 const rfN=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const rfCan=()=>typeof mvCanPat==='function'&&mvCanPat();
 function rfGet(){try{return JSON.parse(localStorage.getItem('spb_rfpos'))||{}}catch(e){return{}}}
@@ -5913,13 +5915,13 @@ for(const y of [29,49,69])g+=`<g fill="#fff" stroke="#33475b" stroke-width=".8">
 g+='<rect x="93" y="17" width="68" height="70" fill="#e9eef4" stroke="#1c2b3a" stroke-width="1.6"/><path d="M93 41H151M93 64H151M151 17V87" stroke="#1c2b3a" fill="none"/><rect x="161" y="19" width="23" height="51" fill="#e9eef4" stroke="#1c2b3a"/><text x="122" y="55">ANDÉN</text>';
 for(const [b,y,from] of RF_BANDS){for(const x of [238.5,349.5])g+=`<rect x="${x}" y="${y-1}" width="10" height="${RF_ROWS*RF_H}" fill="#ffca08"/><text transform="translate(${x+7} ${y+RF_ROWS*RF_H/2}) rotate(-90)">RACK</text>`;
 g+=`<text x="11" y="${y+38}" style="font-size:11px">${b}</text>`}
-for(const p of RF_POS){const u=M[p.k],c=['rfs'];if(u)c.push('on');if(u&&u===RFSEL)c.push('mv');if(q){if(u&&rfN(u).includes(q))c.push('hit');else c.push('dim')}
+for(const p of RF_POS){if(p.off){g+=`<g class="rfoff"><title>${p.k} · DESACTIVADA</title><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/><text class="rfn" x="${p.x+p.w/2}" y="${p.y+7.2}">${p.k}</text></g>`;continue}const u=M[p.k],c=['rfs'];if(u)c.push('on');if(u&&u===RFSEL)c.push('mv');if(q){if(u&&rfN(u).includes(q))c.push('hit');else c.push('dim')}
 const t=u?rfN(u).slice(p.sz===20?-6:-11):'';
 g+=`<g class="${c.join(' ')}" data-k="${p.k}" tabindex="0" role="button" aria-label="POSICIÓN ${p.k} ${u?esc(u):'LIBRE'}" onclick="rfTap('${p.k}',event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();rfTap('${p.k}')}" ondragover="event.preventDefault()" ondrop="rfDrop(event,'${p.k}')"><title>${p.k} · ${p.sz}'${u?' · '+esc(u):' · LIBRE'}</title><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/><text ${u?'':'class="rfn" '}x="${p.x+p.w/2}" y="${p.y+7.2}">${u?esc(t):p.k}</text></g>`}
 return g}
-function rfKpi(){const M=rfGet(),n=RF_POS.filter(p=>M[p.k]).length;
-return`<span>OCUPADAS <b>${n}</b></span><span>LIBRES <b>${RF_POS.length-n}</b></span><span>TOTAL <b>${RF_POS.length}</b></span>`+RF_BANDS.map(([b])=>{const L=RF_POS.filter(p=>p.b===b);return`<span>BLOQUE ${b} <b>${L.filter(p=>M[p.k]).length}/${L.length}</b></span>`}).join('')}
-function rfSide(){const M=rfGet(),valid=new Set(RF_POS.map(p=>p.k)),put=new Set(Object.entries(M).filter(([k])=>valid.has(k)).map(([,u])=>rfN(u)));
+function rfKpi(){const M=rfGet(),n=RF_USE.filter(p=>M[p.k]).length;
+return`<span>OCUPADAS <b>${n}</b></span><span>LIBRES <b>${RF_USE.length-n}</b></span><span>TOTAL <b>${RF_USE.length}</b></span>`+RF_BANDS.map(([b])=>{const L=RF_USE.filter(p=>p.b===b);return`<span>BLOQUE ${b} <b>${L.filter(p=>M[p.k]).length}/${L.length}</b></span>`}).join('')}
+function rfSide(){const M=rfGet(),valid=new Set(RF_USE.map(p=>p.k)),put=new Set(Object.entries(M).filter(([k])=>valid.has(k)).map(([,u])=>rfN(u)));
 const pend=rfExcel().filter(o=>!put.has(rfN(o.id))),lost=Object.entries(M).filter(([k])=>!valid.has(k));
 const item=(id,info)=>`<button type="button" class="${id===RFSEL?'sel':''}" data-id="${esc(id)}" onclick="rfPick(this.dataset.id)" ${rfCan()?'draggable="true"':''}><span>${esc(id)}</span><small>${info}</small></button>`;
 return(lost.length?`<h4>REUBICAR (${lost.length})</h4><p>ESTABAN EN POSICIONES QUE NO EXISTEN EN EL DIBUJO.</p>`+lost.map(([k,u])=>item(u,esc(k))).join(''):'')+`<h4>SIN UBICAR (${pend.length})</h4>`+(pend.length?'<p>LIBERADOS A MANO O SIN CUPO DE SU TAMAÑO.</p>':'')+(pend.length?pend.map(o=>item(o.id,(o.lg?o.lg+"' ":'')+esc(o.grp))).join(''):`<p>${rfExcel().length?'TODOS LOS CONTENEDORES ESTÁN UBICADOS.':'SIN CONTENEDORES DEL EXCEL. CÁRGUELO EN EL PLANO OPERATIVO, O TOQUE UNA POSICIÓN Y ESCRIBA EL NÚMERO.'}</p>`)}
@@ -5939,19 +5941,19 @@ function rfFind(v){RFQ=v;const s=document.getElementById('rfsvg');if(!s)return;s
 function rfList(k){try{return new Set(JSON.parse(localStorage.getItem(k))||[])}catch(e){return new Set()}}
 function rfKeep(k,set){try{localStorage.setItem(k,JSON.stringify([...set]))}catch(e){}}
 function rfAuto(){const U=rfExcel();if(!U.length&&!(typeof PRG!=='undefined'&&PRG&&PRG.list))return;
-const M=rfGet(),auto=rfList('spb_rfauto'),free=rfList('spb_rffree'),valid=new Set(RF_POS.map(p=>p.k)),ids=new Set(U.map(o=>rfN(o.id)));let ch=false;
+const M=rfGet(),auto=rfList('spb_rfauto'),free=rfList('spb_rffree'),valid=new Set(RF_USE.map(p=>p.k)),ids=new Set(U.map(o=>rfN(o.id)));let ch=false;
 /* sale lo que se ubicó solo y ya no está en el Excel, y lo que quedó en posiciones que no existen */
 for(const k of Object.keys(M)){const n=rfN(M[k]);if(!valid.has(k)||(auto.has(n)&&!ids.has(n))){delete M[k];ch=true}}
 const put=new Set(Object.values(M).map(rfN));
 for(const o of U){const n=rfN(o.id);if(put.has(n)||free.has(n))continue;
-const libre=sz=>RF_POS.find(p=>p.sz===sz&&!M[p.k]),p=o.lg===20?libre(20)||libre(40):libre(40);
+const libre=sz=>RF_USE.find(p=>p.sz===sz&&!M[p.k]),p=o.lg===20?libre(20)||libre(40):libre(40);
 if(!p)continue;M[p.k]=o.id;put.add(n);auto.add(n);ch=true;
 try{LOG('PLANO REEFER: '+o.id+' UBICADO AUTOMÁTICAMENTE EN '+p.k)}catch(e){}}
 if(ch){rfSet(M);rfKeep('spb_rfauto',auto)}}
 /* pone (o intercambia) un contenedor en la posición k */
 function rfPlace(id,k){const F=rfList('spb_rffree');if(F.delete(rfN(id)))rfKeep('spb_rffree',F);const M=rfGet(),from=rfKeyOf(M,id),other=M[k];if(from===k)return;if(from)delete M[from];if(other&&from)M[from]=other;M[k]=id;rfSet(M);
 try{LOG('PLANO REEFER: '+id+' UBICADO EN '+k+(other?(from?' (INTERCAMBIO CON '+other+')':' (SALE '+other+')'):''))}catch(e){}}
-function rfTry(id,k){if(!rfCan())return ok('SU ROL SOLO PUEDE VISUALIZAR EL PLANO.',1);const M=rfGet(),p=RF_POS.find(q=>q.k===k),o=rfExcel().find(q=>rfN(q.id)===rfN(id));
+function rfTry(id,k){if(!rfCan())return ok('SU ROL SOLO PUEDE VISUALIZAR EL PLANO.',1);if(!RF_USE.some(q=>q.k===k))return ok('LA POSICIÓN '+k+' ESTÁ DESACTIVADA.',1);const M=rfGet(),p=RF_POS.find(q=>q.k===k),o=rfExcel().find(q=>rfN(q.id)===rfN(id));
 if(M[k]&&rfN(M[k])!==rfN(id)&&!rfKeyOf(M,id))return ok('LA POSICIÓN '+k+' ESTÁ OCUPADA POR '+M[k]+'. LIBÉRELA PRIMERO.',1);
 rfPlace(id,k);RFSEL='';rfPaint();ok(o&&o.lg>20&&p.sz===20?'ATENCIÓN: '+id+' ES DE '+o.lg+"' Y "+k+" ES UNA POSICIÓN DE 20'.":id+' UBICADO EN '+k+'.',!!(o&&o.lg>20&&p.sz===20))}
 function rfTap(k,e){const box=document.getElementById('rfbox');
