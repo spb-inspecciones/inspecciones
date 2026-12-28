@@ -5962,15 +5962,11 @@ function rfTap(k,e){const box=document.getElementById('rfbox');
 if(e&&RFZ===1&&innerWidth<=600){const r=box.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;rfZoom(4);box.scrollTo(box.scrollWidth*fx-r.width/2,box.scrollHeight*fy-box.clientHeight/2);return}
 if(RFSEL)return rfTry(RFSEL,k);
 const u=rfGet()[k]||'',p=RF_POS.find(q=>q.k===k),t='POSICIÓN '+k+' · '+p.sz+"'";
-if(u&&e){clearTimeout(RFT);RFT=setTimeout(()=>rfCard(k),300);return}/* espera por si es doble clic */
-rfCard(k)}
-function rfCard(k){const u=rfGet()[k]||'',p=RF_POS.find(q=>q.k===k),t='POSICIÓN '+k+' · '+p.sz+"'";
-if(!rfCan())return dlg(t,`<p style="margin:0">${u?'<b>'+esc(u)+'</b>':'LIBRE'}</p>`,'<button type="button" class="btn" onclick="dlgX()">CERRAR</button>');
-if(u)return dlg(t,`<p style="margin:0">CONTENEDOR <b>${esc(u)}</b></p><div class="msg" id="dm"></div>`,`<button type="button" class="btn alt" onclick="dlgX()">CANCELAR</button><button type="button" class="btn alt" onclick="rfFree('${k}')">LIBERAR</button><button type="button" class="btn" data-id="${esc(u)}" onclick="dlgX();rfPick(this.dataset.id)">MOVER</button>`);
+if(u){if(!e)rfDbl(k);return}/* posición ocupada: sin ventana; doble clic (o Enter) abre la tarjeta */
+if(!rfCan())return dlg(t,`<p style="margin:0">LIBRE</p>`,'<button type="button" class="btn" onclick="dlgX()">CERRAR</button>');
 dlg(t,`<input id="rfin" list="rfl" placeholder="NÚMERO DE CONTENEDOR" autocomplete="off" style="width:100%;text-transform:uppercase" onkeydown="if(event.key==='Enter'){event.preventDefault();rfSave('${k}')}"><datalist id="rfl">${rfExcel().map(o=>`<option value="${esc(o.id)}">`).join('')}</datalist><div class="msg" id="dm"></div>`,
 `<button type="button" class="btn alt" onclick="dlgX()">CANCELAR</button><button type="button" class="btn" onclick="rfSave('${k}')">UBICAR</button>`)}
-let RFT=0;
-function rfDbl(k,e){clearTimeout(RFT);if(e){e.preventDefault();e.stopPropagation()}const u=rfGet()[k];if(!u||RFSEL||plMvNo())return;
+function rfDbl(k,e){if(e){e.preventDefault();e.stopPropagation()}const u=rfGet()[k];if(!u||RFSEL||plMvNo())return;
 if(mvIdx(mvK(u))<0)return ok(u+' NO ESTÁ EN EL EXCEL CARGADO; NO SE PUEDE MOVER A OTRO PATIO.',1);
 mvPop(mvK(u),'pyd',e?e.clientX:innerWidth/2,e?e.clientY:innerHeight/2)}
 function rfSave(k){const u=document.getElementById('rfin').value.trim().toUpperCase();if(!u)return dErr('ESCRIBA EL CONTENEDOR.');dlgX();rfTry(u,k)}
