@@ -2220,8 +2220,8 @@ body header img{order:2;height:30px;margin:0 auto 0 0!important;max-width:110px;
 body header .t,body header #who{display:contents!important}
 body header #who .wid{display:none}
 body header #who>button{order:3;margin:0!important;height:34px;min-height:34px;padding:0 10px!important;font-size:11px}
-body header #who>.wpat{order:4;flex:1 0 100%;display:flex;margin:0!important;min-height:34px;padding:3px 6px 3px 12px;box-sizing:border-box}
-body header #who>.wpat .wpc{margin-left:auto;min-height:28px}
+body header #who>.wpat{order:4;flex:0 0 auto;display:inline-flex;margin:0 0 0 auto!important;min-height:30px;padding:2px 4px 2px 10px;box-sizing:border-box}
+body header #who>.wpat .wpc{margin-left:4px;min-height:24px;padding-top:0;padding-bottom:0;font-size:9px}
 #navuser{display:block;margin:0 12px 10px;font-size:11px;font-weight:700;white-space:normal}
 }
 #who .wid{display:contents}
@@ -5591,6 +5591,7 @@ const add=()=>{const c=document.getElementById('imc');if(!c||document.getElement
 const w=document.createElement('div');w.id='ubus';
 w.innerHTML='<input type="search" placeholder="BUSCAR UNIDAD" aria-label="BUSCAR UNIDAD" autocomplete="off" autocapitalize="characters" enterkeyhint="search"><ul hidden></ul>';
 c.before(w);const i=w.firstChild,ul=w.lastChild;let L=[];
+if(typeof PATIO!=='undefined'&&PATIO&&document.querySelector('header .wpat')){const b=document.createElement('button');b.type='button';b.className='ubp';b.innerHTML='<b></b><small>CAMBIAR</small>';b.firstChild.textContent=PATIO;b.setAttribute('aria-label','PATIO '+PATIO+', CAMBIAR DE PATIO');b.onclick=()=>patCambiar();w.prepend(b)}
 const pick=r=>{if(!r)return;i.value='';ul.hidden=true;i.blur();imSel(r.it)};
 i.addEventListener('input',()=>{const q=pnz(i.value);if(!q){ul.hidden=true;L=[];return}
 const all=INSP_DAT.filter(r=>pnz(inspV(r,'un')).includes(q));L=all.slice(0,8);
@@ -5601,6 +5602,17 @@ new MutationObserver(add).observe(app,{childList:true,subtree:true});add();
 })();
 </script>
 <style id="spbmovil">
+.ubp{display:none}
+@media(max-width:600px){
+#app #ubus{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;align-items:stretch}
+#app #ubus input{height:42px;grid-row:1;grid-column:1/-1}
+#app #ubus .ubp~input{grid-column:2}
+#app #ubus ul{grid-column:1/-1}
+#app #ubus .ubp{display:flex;flex-direction:column;justify-content:center;align-items:center;grid-row:1;grid-column:1;height:42px;margin:0;padding:0 10px;border:0;border-radius:12px;background:var(--gold);color:#1A1300;font-family:Montserrat,system-ui,sans-serif;line-height:1.1;max-width:34vw}
+#app #ubus .ubp b{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app #ubus .ubp small{font-size:8px;font-weight:700;opacity:.75}
+body:has(#app #ubus .ubp) header #who>.wpat{display:none!important}
+}
 @media(max-width:600px){
 input,select,textarea{font-size:16px!important}
 input::placeholder{font-size:12px}
