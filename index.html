@@ -5236,8 +5236,8 @@ return`<div class="pfhero">${bg?`<div class="pfhbg" style="background-image:url(
 /* ajusta el plano al ancho disponible (mínimo 60 %; si no cabe, se desplaza) */
 let PF_S=0;function pfFit(){const w=document.querySelector('.pfpanel')||document.querySelector('.pfpw'),z=document.querySelector('.pfpz'),l=document.querySelector('.pfpl');if(!w||!z||!l)return;let s=1;if(!PFZ){const sw=(w.clientWidth-24)/PFWT;
 /* ajustar también al alto de la ventana para que el plano quepa sin scroll */
-z.style.height='0px';const zr=z.getBoundingClientRect(),cd=z.closest('.pfcorp'),bc=cd?Math.max(0,cd.getBoundingClientRect().bottom-zr.bottom):0,cb=cd?cd.getBoundingClientRect().bottom:zr.bottom,pw=z.closest('.pfw'),lc=pw&&pw.lastElementChild,mn=z.closest('main'),pb=e=>e?parseFloat(getComputedStyle(e).paddingBottom)||0:0,bl=pb(mn)+pb(document.body)/* lo que aparece debajo (detalle, tabla) no achica el plano: así no se corre al tocar una posición */,av=innerHeight-(zr.top+scrollY)-bc-bl-2;/* v467: si sobra alto, la ZONA DE STAKING lo aprovecha */if(typeof cur!=='undefined'&&cur==='plf'){const ex=av/(PFH+PFXB0)>sw?Math.min(14,Math.max(0,Math.floor((av/sw-(PFH+PFXB0))/PFK)-3)):0;if(Math.abs(ex-PF_SXH)>2){PF_SXH=ex;PFXB=PFXB0+Math.round(ex*PFK);setTimeout(()=>{if(cur==='plf')go('plf',1)},0);return}}const sh=av/(PFH+PFXB);
-s=Math.max(.3,Math.min(1,sw,sh>0?sh:sw))}PF_S=s;l.style.transform='scale('+s+')';z.style.width=PFWT*s+'px';z.style.height=(PFH+PFXB)*s+'px';z.style.setProperty('--s',s);/* v415: la tarjeta del plano llega hasta abajo de la ventana (sin franja vacía) */const cd2=z.closest('.pfcorp');if(cd2){cd2.style.minHeight='';if(!PFZ){const r2=cd2.getBoundingClientRect(),mn2=cd2.closest('main'),pb2=e=>e?parseFloat(getComputedStyle(e).paddingBottom)||0:0,fr=innerHeight-(r2.top+scrollY)-pb2(mn2)-pb2(document.body)-2;if(fr>r2.height+2)cd2.style.minHeight=Math.floor(fr)+'px'}}}
+z.style.height='0px';const zr=z.getBoundingClientRect(),cd=z.closest('.pfcorp'),bc=cd?Math.max(0,cd.getBoundingClientRect().bottom-zr.bottom):0,cb=cd?cd.getBoundingClientRect().bottom:zr.bottom,pw=z.closest('.pfw'),lc=pw&&pw.lastElementChild,mn=z.closest('main'),pb=e=>e?parseFloat(getComputedStyle(e).paddingBottom)||0:0,bl=pb(mn)+pb(document.body)/* lo que aparece debajo (detalle, tabla) no achica el plano: así no se corre al tocar una posición */,av=innerHeight-(zr.top+scrollY)-bc-bl-2;/* v467: si sobra alto, la ZONA DE STAKING lo aprovecha */if(typeof cur!=='undefined'&&cur==='plf'){const ex=av/(PFH+PFXB0)>sw?Math.min(14,Math.max(0,Math.floor((av/sw-(PFH+PFXB0))/PFK)-3)):0;if(Math.abs(ex-PF_SXH)>2){PF_SXH=ex;PFXB=PFXB0+Math.round(ex*PFK);setTimeout(()=>{if(cur==='plf')go('plf',1)},0);return}}const tel=matchMedia('(max-width:700px),(max-height:500px) and (pointer:coarse)').matches,sh=(tel?innerHeight*.6:av)/(PFH+PFXB);
+s=Math.max(.3,Math.min(1,tel?sh:sw,sh>0?sh:sw))}PF_S=s;l.style.transform='scale('+s+')';z.style.width=PFWT*s+'px';z.style.height=(PFH+PFXB)*s+'px';z.style.setProperty('--s',s);/* v415: la tarjeta del plano llega hasta abajo de la ventana (sin franja vacía) */const cd2=z.closest('.pfcorp');if(cd2){cd2.style.minHeight='';if(!PFZ){const r2=cd2.getBoundingClientRect(),mn2=cd2.closest('main'),pb2=e=>e?parseFloat(getComputedStyle(e).paddingBottom)||0:0,fr=innerHeight-(r2.top+scrollY)-pb2(mn2)-pb2(document.body)-2;if(fr>r2.height+2)cd2.style.minHeight=Math.floor(fr)+'px'}}}
 /* tarjeta dinámica con el detalle del contenedor al pasar el mouse por el plano */
 (function(){let tp=null,cu=null;
 const G=u=>u.vac?'VACIADO'+(u.op?' '+u.op:''):({DIA:'DIAN',ICA:'ICA',INV:'INVIMA',PRE:'RECONOCIMIENTO'})[u.grp]||u.grp||'—';
@@ -5791,15 +5791,59 @@ html body #app .mapdots button.on::before{width:18px;background:var(--blue)}
 @media(min-width:701px) and (min-height:501px),(min-width:701px) and (pointer:fine){.mapdots{display:none}}
 </style>
 <style>@media(max-width:700px){html body #app .mapw .msh{flex-wrap:wrap}html body #app .mapw .msn{flex:1 1 0;min-width:140px}html body #app .mapw .msn b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}html body #app .mapw .msl li.mslh{min-height:0!important}}</style>
+<style>/* teléfono: buscador del mapa y ajustes de pantallas */
+@media(max-width:700px),(max-height:500px) and (pointer:coarse){
+/* de la barra del mapa solo queda el buscador */
+html body #app .mapw>.mhd{display:block!important;flex:none;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+html body #app .mapw>.mhd .ch{display:block;margin:0;padding:0}
+html body #app .mapw>.mhd .ch>:not(.msr){display:none!important}
+html body #app .mapw>.mhd .msr{display:flex;width:100%!important;max-width:none!important;height:46px;margin:0!important}
+html body #app .mapw>.mhd .msr input{width:100%;height:46px;border:2px solid var(--blue);border-radius:12px;background:var(--surface)}
+html body #app .mapw>.mhd .msr input::placeholder{font-size:12px}
+html body #app .mapw>.mhd .msr svg{width:18px;height:18px}
+/* 16 px evita que el iPhone amplíe la pantalla al escribir */
+html body input:not([type=checkbox]):not([type=radio]):not([type=file]),html body select,html body textarea{font-size:16px!important}
+/* filtros en una fila deslizable */
+html body #app .mfl{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;min-width:0;max-width:100%;scrollbar-width:none}
+html body #app .mfl>*{flex:0 0 auto}
+/* estadísticas en dos columnas para leer los títulos completos */
+html body #app .skp{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body #app .ppgrid .ppn{font-size:14px}
+/* PLANOS: tarjetas compactas con miniatura a la izquierda */
+html body #app .pfcards{gap:8px}
+html body #app .pfcards>.pydc{display:grid!important;grid-template-columns:104px minmax(0,1fr);gap:2px 12px;align-items:center;align-content:center;padding:10px!important;min-height:0;text-align:left}
+html body #app .pfcards>.pydc>*{grid-column:2;margin:0}
+html body #app .pfcards>.pydc>.pydmini{grid-column:1;grid-row:1/span 3;width:104px;height:auto}
+/* patios simulados */
+html body #app .ppf.pydbar{display:flex!important;flex-wrap:wrap;gap:8px}
+html body #app .pydbar>.pydk,html body #app .pydbar>.pydleg{flex:1 0 100%}
+html body #app .pydbar>.pydleg{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:10px}
+html body #app .ppf.pydbar>input{flex:1 1 0;min-width:0;width:auto!important}
+html body #app .ppf.pydbar>button{flex:0 0 46px;width:46px;height:44px;justify-content:center}
+html body #app .pydemp{position:static;transform:none;text-align:center;margin:0 0 8px}
+/* plano de fiscalización: encabezado compacto y plano a buen tamaño */
+html body #app .pfob{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+html body #app .pfob>*{width:100%!important;min-width:0;margin:0!important;box-sizing:border-box}
+html body #app .pfob>:not(.btn){grid-column:1/-1}
+html body #app .pfob>.btn{height:38px;font-size:10px;white-space:normal;line-height:1.1}
+html body #app .pfbody{grid-template-columns:minmax(0,1fr)!important;padding:8px!important}
+html body #app .pfbody .pfside{position:static;height:auto;min-height:0;display:block}html body #app .pfbody .pfsdi{position:static;height:auto}html body #app .pfbody .pfredge{display:block!important;position:static!important;width:100%!important;height:40px!important;margin:0 0 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;opacity:1}html body #app .pfbody .pfredge::after{content:"OCULTAR PANEL ▲"!important;display:block!important;position:static!important;text-align:center;line-height:38px;font-size:11px;font-weight:800;color:var(--navy);background:none!important;width:auto!important;height:auto!important;transform:none!important;opacity:1!important}
+html body #app .pfbody .pfrail{position:static!important;cursor:pointer;padding:8px!important;flex-direction:row;align-items:center;justify-content:center;gap:8px;height:auto;min-height:40px;writing-mode:horizontal-tb}
+html body #app .pfbody .pfrail *{writing-mode:horizontal-tb;transform:none;margin:0}
+html body #app .pfcorp>.pfbody .pfpanel{display:block}
+html body #app .pfmt{min-width:0;flex:1 1 100%;flex-wrap:wrap}html body #app .pfmt *{white-space:normal!important}
+html body #app .mapw .msl{grid-template-rows:22px repeat(8,minmax(30px,1fr))}html body #app .mapw .msl li:not(.mslh){min-height:30px!important}
+}
+</style>
 <script>
 /* carrusel de patios (teléfono): puntos, alto ajustado a la pantalla y se conserva el patio al actualizar */
 (function(){const mq=matchMedia('(max-width:700px),(max-height:500px) and (pointer:coarse)');let key='',seen=null;
 const cards=g=>[...g.querySelectorAll(':scope>.msc:not(.mfill)')];
 function mark(g){const C=cards(g);if(!C.length)return;const i=Math.max(0,Math.min(C.length-1,Math.round(g.scrollLeft/(C[0].offsetWidth+10))));key=C[i].dataset.k;const d=g.parentNode.querySelector('.mapdots');if(d)[...d.children].forEach((b,j)=>b.classList.toggle('on',j===i))}
-function fit(g){const h=innerHeight-(g.getBoundingClientRect().top+scrollY)-44;g.style.setProperty('--mch',Math.max(420,h)+'px')}
+function fit(g){const h=innerHeight-(g.getBoundingClientRect().top+scrollY)-44;g.style.setProperty('--mch',Math.max(320,h)+'px')}
 function setup(){const g=document.querySelector('#app .mapw .mpg');if(!g||g===seen||!mq.matches)return;seen=g;const C=cards(g);if(!C.length)return;
 const d=document.createElement('div');d.className='mapdots';C.forEach(c=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','VER '+(c.dataset.k==='_'?'SIN SECTOR':c.dataset.k));b.onclick=()=>g.scrollTo({left:c.offsetLeft,behavior:'smooth'});d.appendChild(b)});g.after(d);
-fit(g);const t=C.find(c=>c.dataset.k===key);if(t)g.scrollLeft=t.offsetLeft;mark(g);g.addEventListener('scroll',()=>{if(g.isConnected)mark(g)},{passive:true})}
+fit(g);let t=C.find(c=>c.dataset.k===key);if(typeof MQ!=='undefined'&&MQ&&!(t&&t.classList.contains('mhit')))t=C.find(c=>c.classList.contains('mhit'))||t;if(t)g.scrollLeft=t.offsetLeft;mark(g);g.addEventListener('scroll',()=>{if(g.isConnected)mark(g)},{passive:true})}
 new MutationObserver(setup).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
 addEventListener('resize',()=>{seen=null;document.querySelectorAll('.mapdots').forEach(e=>e.remove());setup()});setup()})();
 </script>
