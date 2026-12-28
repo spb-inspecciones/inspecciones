@@ -5735,9 +5735,14 @@ html body #app .dual.dops>.ucol{gap:0!important}
 html body #app .dual.dops>.ucol>.card,html body #app .mapw .mpg>.msc{margin:0!important;border-width:3px 1px 1px 0!important;border-style:solid!important;border-right-color:var(--sep)!important;border-bottom-color:var(--sep)!important;border-radius:0!important;box-shadow:none!important}
 html body #app .mapw .mpg>.mfill{border:0!important;border-radius:0!important}
 </style>
-<style>/* las filas de cada patio reparten la altura sobrante: sin franja sobre el pie */
-html body #app .mapw .msl{display:flex;flex-direction:column}
-html body #app .mapw .msl li:not(.mslh):not(.empty){flex:1 0 auto;max-height:40px}
+<style>/* pies de tarjeta con la misma altura, con o sin paginador */
+html body #app .mapw .mpg>.msc>.msf{box-sizing:border-box;min-height:42px;flex:0 0 auto;margin-top:auto}
+</style>
+<style>/* patios: tarjetas del mismo tamaño y 8 espacios de fila iguales en cada una */
+@media (min-width:901px){html body #app .mapw .mpg{grid-auto-rows:1fr!important}}
+html body #app .mapw .msl{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:22px repeat(8,minmax(31px,1fr))}
+html body #app .mapw .msl li.empty{grid-row:1/-1;align-self:center;padding-top:0}
 html body #app .mapw .msl li:last-child{border-bottom:0}
+@media (max-width:700px){html body #app .mapw .msl{grid-template-rows:22px repeat(8,minmax(36px,1fr))}}
 </style>
 </body></html>
