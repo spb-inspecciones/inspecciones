@@ -5895,7 +5895,9 @@ let RFZ=1,RFSEL='',RFQ='';/* RFSEL = contenedor tomado para ubicar o mover */
 const RF_COLS=[[19,44],[44,69],[80,104],[104,129],[143,168],[189,238],[249,298],[299,348],[360,409]];
 const RF_BANDS=[['A',18.5,5],['B',131,0],['C',245,0],['D',359.5,0]];/* bloque, y inicial, primera columna */
 const RF_ROWS=6,RF_H=11.6;
-const RF_POS=(()=>{const L=[];for(const [b,y,from] of RF_BANDS)for(let c=from;c<RF_COLS.length;c++)for(let r=0;r<RF_ROWS;r++){const [x0,x1]=RF_COLS[c];L.push({k:b+'-'+String(c+1).padStart(2,'0')+'-'+(r+1),b,x:x0,y:y+r*RF_H,w:x1-x0,h:RF_H-1.4,sz:x1-x0<30?20:40,off:b!=='A'&&c<5})/* módulos 01 a 05 de B, C y D: desactivados */}return L})();
+const RF_POS=(()=>{const L=[];for(const [b,y,from] of RF_BANDS)for(let c=from;c<RF_COLS.length;c++)for(let r=0;r<RF_ROWS;r++){const [x0,x1]=RF_COLS[c];L.push({k:b+'-'+String(c+1).padStart(2,'0')+'-'+(r+1),b,x:x0,y:y+r*RF_H,w:x1-x0,h:RF_H-1.4,sz:x1-x0<30?20:40,off:b!=='A'&&c<5})/* módulos 01 a 05 de B, C y D: desactivados */}
+/* espacios de vehículos junto al cuarto frío; van al final para llenarse de últimos */
+[29,49,69].forEach((y,i)=>L.push({k:'A-V-'+(i+1),b:'A',x:18,y,w:75,h:10.2,sz:40}));return L})();
 const RF_USE=RF_POS.filter(p=>!p.off);
 const rfN=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const rfCan=()=>typeof mvCanPat==='function'&&mvCanPat();
@@ -5910,9 +5912,8 @@ let g=road(8,8,465,6.5)+road(466,14.5,7,430)+road(8,438,458,6);
 for(const y of [101.5,122,216,236,330,350])g+=road(8,y,413,6.5);
 for(const [y,h] of [[15,86],[108.5,13],[129,86],[243,86],[357,80]])g+=road(433,y,27,h);
 for(const y of [112.5,340])for(const x of [101,323])g+=`<rect x="${x}" y="${y}" width="5" height="5" fill="#33475b"/>`;
-/* camiones y andén del bloque A */
-for(const y of [29,49,69])g+=`<g fill="#fff" stroke="#33475b" stroke-width=".8"><rect x="36" y="${y}" width="57" height="10"/><rect x="18" y="${y+1}" width="10" height="8" rx="2"/><rect x="29" y="${y+1}" width="6" height="8"/></g>`;
-g+='<rect x="93" y="17" width="68" height="70" fill="#e9eef4" stroke="#1c2b3a" stroke-width="1.6"/><path d="M93 41H151M93 64H151M151 17V87" stroke="#1c2b3a" fill="none"/><rect x="161" y="19" width="23" height="51" fill="#e9eef4" stroke="#1c2b3a"/><text x="122" y="55">ANDÉN</text>';
+/* cuarto frío del bloque A (los espacios de vehículos son posiciones: ver RF_POS) */
+g+='<rect x="93" y="17" width="68" height="70" fill="#e9eef4" stroke="#1c2b3a" stroke-width="1.6"/><path d="M93 41H151M93 64H151M151 17V87" stroke="#1c2b3a" fill="none"/><rect x="161" y="19" width="23" height="51" fill="#e9eef4" stroke="#1c2b3a"/><text x="122" y="55">CUARTO FRÍO</text>';
 for(const [b,y,from] of RF_BANDS){for(const x of [238.5,349.5])g+=`<rect x="${x}" y="${y-1}" width="10" height="${RF_ROWS*RF_H}" fill="#ffca08"/><text transform="translate(${x+7} ${y+RF_ROWS*RF_H/2}) rotate(-90)">RACK</text>`;
 g+=`<text x="11" y="${y+38}" style="font-size:11px">${b}</text>`}
 for(const p of RF_POS){if(p.off){g+=`<g class="rfoff"><title>${p.k} · DESACTIVADA</title><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/><text class="rfn" x="${p.x+p.w/2}" y="${p.y+7.2}">${p.k}</text></g>`;continue}const u=M[p.k],c=['rfs'];if(u)c.push('on');if(u&&u===RFSEL)c.push('mv');if(q){if(u&&rfN(u).includes(q))c.push('hit');else c.push('dim')}
