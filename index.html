@@ -5870,6 +5870,11 @@ addEventListener('resize',()=>{seen=null;document.querySelectorAll('.mapdots').f
 .rfbox .rfoff text{pointer-events:none}#rfctl,#rftot{display:contents}.rfbody .pfsdi .card{flex:none;margin:0}
 .pfw .pfbody.rfsin{grid-template-columns:minmax(0,1fr)!important}.rfsin>.pfside{display:none}
 .rflst{margin-top:8px;max-height:260px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}.rflst table{width:100%;border-collapse:collapse;font-size:11px}.rflst th,.rflst td{padding:3px 6px;text-align:left;border-bottom:1px solid #e3eaf2}.rflst tbody tr{cursor:pointer}.rflst i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.rfbody .rfmain{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,420px);grid-auto-rows:min-content;gap:10px;align-items:start}
+.rfbody .rfmain>#rfmsg{grid-column:1/-1}.rfbody .rfmain>#rfmsg:empty{display:none}.rfbody .rfmain>.rflst{margin:0;max-height:78vh}.rflst th{position:sticky;top:-8px;background:#fff}
+@media(max-width:1100px){.rfbody .rfmain{grid-template-columns:minmax(0,1fr)}}
+.pfw #rfaj.rfno{display:none!important}
+.pfw .rflst table{min-width:0!important;table-layout:auto}.pfw .rflst th,.pfw .rflst td{padding:4px 3px!important;font-size:10px!important;white-space:nowrap}
 .rfbtn{margin-bottom:8px;width:100%}
 .rfbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
 .rfbar h3{margin:0 auto 0 0;color:var(--navy);font-size:15px}
@@ -5973,14 +5978,14 @@ const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width=
 const lg=(st,t)=>`<span><i style="${st}"></i>${t}</span>`;
 return`<div class="pfw"><div class="pfone"><div class="card pfmain"><div class="pfmh pf1r"><span class="pfmi">${icon}</span><div class="pfmt"><b>PLANO REEFER</b><small>PATIO REEFER</small></div>
 <label class="pfts"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2"/></svg><input id="rfq" class="pfq" type="search" placeholder="BUSCAR UNIDAD" autocomplete="off" aria-label="BUSCAR UNIDAD" oninput="rfFind(this.value)"></label>
-<div class="pftd pftr"><div class="pfob"><span id="rfsem">${rfSem()}</span><button type="button" class="btn sm" onclick="rfPrint()">⬇ IMPRIMIR PLANO</button><button type="button" class="btn sm" onclick="rfRep()">REPORTE REEFER</button><button type="button" class="btn sm" onclick="rfNuevo()">+ CONTENEDOR</button><button type="button" class="btn alt sm" id="rfaj" style="display:${RFZ>1?'':'none'}" onclick="rfZoom(1)">AJUSTAR</button></div></div>
+<div class="pftd pftr"><div class="pfob"><span id="rfsem">${rfSem()}</span><button type="button" class="btn sm" onclick="rfPrint()">⬇ IMPRIMIR PLANO</button><button type="button" class="btn sm" onclick="rfRep()">REPORTE REEFER</button><button type="button" class="btn sm" onclick="rfNuevo()">+ CONTENEDOR</button><button type="button" class="btn alt sm${RFZ>1?'':' rfno'}" id="rfaj" onclick="rfZoom(1)">AJUSTAR</button></div></div>
 <div class="pfnav"><span class="phtag" id="rfposn">${rfPos()}</span><button type="button" class="btn alt sm" onclick="go('${back}')">‹ PLANO OPERATIVO</button></div></div></div>
 <div class="card pfpw pfcorp pfnobn"><div class="pfbody rfbody"><aside class="pfside"><div class="pfsdi"><div id="rftot">${rfTot()}</div><div id="rfctl">${rfCtl()}</div>
 <div class="pflg pfcv"><b>CONVENCIONES</b>${lg('background:#fff;box-shadow:inset -5px 0 0 #0b3a6e','PUERTA = SEMÁFORO')}${lg('background:#005AAB','OCUPADA')}${lg('background:#eef3f9','LIBRE')}${lg('background:#c9ced6','BLOQUEADA')}${Object.values(PF_SEM).slice(0,4).map(d=>lg('border-radius:50%;width:12px;background:'+d[0],d[1])).join('')}</div><div class="rfside" id="rfside" ondragstart="rfDrag(event)">${rfSide()}</div></div></aside>
 <div class="rfmain"><div id="rfmsg">${rfMsg()}</div>
 <div class="rfbox" id="rfbox"><svg id="rfsvg" style="width:${rfW()}" viewBox="0 0 482 450" aria-label="PLANO DEL PATIO REEFER">${rfSvg()}</svg></div><div class="rflst" id="rflst">${rfTabla()}</div></div></div></div></div></div><div class="msg toast" id="m"></div>`}
 function rfW(){return RFZ===1?'min(100%,calc(78vh * 1.071))':RFZ*100+'%'}
-function rfZoom(z){RFZ=Math.max(1,Math.min(5,z));if(RFZ<1.2)RFZ=1;const s=document.getElementById('rfsvg');if(s)s.style.width=rfW();const a=document.getElementById('rfaj');if(a)a.style.display=RFZ>1?'':'none'}
+function rfZoom(z){RFZ=Math.max(1,Math.min(5,z));if(RFZ<1.2)RFZ=1;const s=document.getElementById('rfsvg');if(s)s.style.width=rfW();const a=document.getElementById('rfaj');if(a)a.classList.toggle('rfno',!(RFZ>1))}
 function rfPaint(){const s=document.getElementById('rfsvg');if(!s)return;rfRe();rfAuto();document.getElementById('rflst').innerHTML=rfTabla();document.getElementById('rfctl').innerHTML=rfCtl();s.innerHTML=rfSvg();document.getElementById('rfmsg').innerHTML=rfMsg();document.getElementById('rfside').innerHTML=rfSide();document.getElementById('rftot').innerHTML=rfTot();document.getElementById('rfsem').innerHTML=rfSem();document.getElementById('rfposn').textContent=rfPos()}
 function rfPick(id){if(id&&!rfCan())return ok('SU ROL SOLO PUEDE VISUALIZAR EL PLANO.',1);RFSEL=RFSEL===id?'':id;RFQ='';const q=document.getElementById('rfq');if(q)q.value='';rfPaint()}
 function rfFind(v){RFQ=v;const s=document.getElementById('rfsvg');if(!s)return;s.innerHTML=rfSvg();const h=s.querySelector('.rfs.hit');if(h)try{h.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}return!!h}
