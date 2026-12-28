@@ -5965,7 +5965,8 @@ function rfFil(i){RFFG=RF_FG[i][0];rfPaint()}
 function rfCtl(){const M=rfGet(),B=rfBkM();return`<div class="card pffc"><b>MOSTRAR</b><div class="pffl" role="radiogroup" aria-label="MOSTRAR">${RF_FG.map(([v,t],i)=>`<button type="button" role="radio" aria-checked="${RFFG===v}" class="${RFFG===v?'on':''}" onclick="rfFil(${i})"><i></i>${t}</button>`).join('')}</div></div>
 <div class="card pfbkc"><b>BLOQUEO DE POSICIONES</b><small>TOQUE UNA POSICIÓN PARA BLOQUEARLA · ✓ = ZONA COMPLETA</small>${RF_ZB.map(([t,f],i)=>{const Z=RF_POS.filter(f),n=Z.filter(p=>rfBlk(p,B)).length,full=n&&Z.every(p=>rfBlk(p,B)||M[p.k]);return`<label class="pfbkr${n?' on':''}"><input type="checkbox" ${full?'checked':''} onchange="rfBkZ(${i})"><span class="pfbx"></span><span class="pfbkn">${t}</span><em>${n}/${Z.length}</em></label>`}).join('')}</div>`}
 function rfSemF(k){RFSF=RFSF===k?'':k;rfPaint()}
-function rfDot(SM,id,p){const d=PF_SEM[pfSemOf(SM,id)];return`<rect class="rfsm s-${d[2]}" x="${p.x+p.w-2.6}" y="${p.y}" width="2.6" height="${p.h}" style="fill:${d[0]}"><title>ETAPA: ${d[1]}</title></rect>`}
+/* la puerta va contra el RACK: en las columnas que tienen el rack a la izquierda (07 y 09) se dibuja a la izquierda */
+function rfDot(SM,id,p){const d=PF_SEM[pfSemOf(SM,id)],izq=[238.5,349.5].some(x=>Math.abs(p.x-(x+10))<1);return`<rect class="rfsm s-${d[2]}" x="${izq?p.x:p.x+p.w-2.6}" y="${p.y}" width="2.6" height="${p.h}" style="fill:${d[0]}"><title>ETAPA: ${d[1]}</title></rect>`}
 function rfUnidades(){const L=rfExcel(),ids=new Set(L.map(o=>rfN(o.id)));Object.values(rfGet()).forEach(u=>{if(!ids.has(rfN(u)))L.push({id:u,lg:0})});return L}
 function rfSem(){return pfSemBar({list:rfUnidades()},pfSemMap()).replace(/pfSemF\(/g,'rfSemF(')}
 function rfPos(){const M=rfGet();return RF_USE.filter(p=>M[p.k]).length+' / '+RF_USE.length+' POSICIONES'}
