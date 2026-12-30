@@ -5948,14 +5948,17 @@ for(const [b,y] of RF_BANDS){for(const x of [238.5,349.5])g+=`<rect x="${x}" y="
 g+=[...RF_NOM[b]].map((t,k)=>`<text x="13" y="${y+28+k*10}" style="font-size:8px">${t}</text>`).join('')}
 for(const p of RF_POS){if(rfBlk(p,BK)){g+=`<g class="rfoff" onclick="rfBkPos('${p.k}')"><title>${rfEtB(p.k)} · BLOQUEADA · TOQUE PARA HABILITAR</title><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/><text class="rfn" x="${p.x+p.w/2}" y="${p.y+7.2}">BLOQUEADO</text></g>`;continue}const u=M[p.k],c=['rfs'];if(u)c.push('on');if(u&&u===RFSEL)c.push('mv');if(q){if(u&&rfN(u).includes(q))c.push('hit');else c.push('dim')}else if((RFSF&&!(u&&PF_SEM[pfSemOf(SM,u)][2]===RFSF))||(RFFG&&!(u&&new RegExp(RFFG).test(GR.get(rfN(u))||''))))c.push('dim');
 const t=u?rfN(u).slice(p.sz===20?-6:-11):'';
-g+=`<g class="${c.join(' ')}" data-k="${p.k}" tabindex="0" role="button" aria-label="POSICIÓN ${rfEtB(p.k)} ${u?esc(u):'LIBRE'}" onclick="rfTap('${p.k}',event)" ondblclick="rfDbl('${p.k}',event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();rfTap('${p.k}')}" ondragover="event.preventDefault()" ondrop="rfDrop(event,'${p.k}')"><title>${rfEtB(p.k)} · ${p.sz}'${u?' · '+esc(u):' · LIBRE'}</title><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/><text ${u?'':'class="rfn" '}x="${p.x+p.w/2}" y="${p.y+7.2}">${u?esc(t):rfEt(p.k)}</text>${u?rfDot(SM,u,p):''}</g>`}
+const bay=rfBay(p.k),warn=!u&&rfPartners(p.k,M).length,tap=u&&rfClashes(M).find(x=>x.k1===p.k||x.k2===p.k);
+const est=warn?' style="fill:#fff1c7;stroke:#b58a00;stroke-dasharray:2.4 1.4"':tap?' style="stroke:#ff8a00;stroke-width:1.8"':'';
+const puerta=u?`<rect x="${['20','30'].includes(bay)?p.x+p.w-2.6:p.x}" y="${p.y}" width="2.6" height="${p.h}" style="fill:#c62828;stroke:none"/>`:'';
+g+=`<g class="${c.join(' ')}" data-k="${p.k}" tabindex="0" role="button" aria-label="POSICIÓN ${rfEtB(p.k)} ${u?esc(u):'LIBRE'}" onclick="rfTap('${p.k}',event)" ondblclick="rfDbl('${p.k}',event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();rfTap('${p.k}')}" ondragover="event.preventDefault()" ondrop="rfDrop(event,'${p.k}')"><title>${rfEtB(p.k)} · ${p.sz}'${u?' · '+esc(u):warn?' · LIBRE, PERO TAPA PUERTAS':' · LIBRE'}${tap?' · PUERTAS TAPADAS':''}</title><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"${est}/>${puerta}<text ${u?'':'class="rfn" '}x="${p.x+p.w/2}" y="${p.y+7.2}">${u?esc(t):rfEt(p.k)}</text>${u?rfDot(SM,u,p):''}</g>`}
 return g}
 function rfKpi(){const M=rfGet(),n=RF_USE.filter(p=>M[p.k]).length;
 return`<span>OCUPADAS <b>${n}</b></span><span>LIBRES <b>${RF_USE.length-n}</b></span><span>TOTAL <b>${RF_USE.length}</b></span>`+RF_BANDS.map(([b])=>{const L=RF_USE.filter(p=>p.b===b);return`<span>BLOQUE ${RF_NOM[b]} <b>${L.filter(p=>M[p.k]).length}/${L.length}</b></span>`}).join('')}
 function rfSide(){const M=rfGet(),valid=new Set(RF_USE.map(p=>p.k)),put=new Set(Object.entries(M).filter(([k])=>valid.has(k)).map(([,u])=>rfN(u)));
 const pend=rfExcel().filter(o=>!put.has(rfN(o.id))),lost=Object.entries(M).filter(([k])=>!valid.has(k));
 const item=(id,info)=>`<button type="button" class="${id===RFSEL?'sel':''}" data-id="${esc(id)}" onclick="rfPick(this.dataset.id)" ${rfCan()?'draggable="true"':''}><span>${esc(id)}</span><small>${info}</small></button>`;
-return(lost.length?`<h4>REUBICAR (${lost.length})</h4><p>ESTABAN EN POSICIONES QUE NO EXISTEN EN EL DIBUJO.</p>`+lost.map(([k,u])=>item(u,esc(rfEtB(k)))).join(''):'')+`<h4>SIN UBICAR (${pend.length})</h4>`+(pend.length?'<p>LIBERADOS A MANO O SIN CUPO DE SU TAMAÑO.</p>':'')+(pend.length?pend.map(o=>item(o.id,(o.lg?o.lg+"' ":'')+esc(o.grp))).join(''):`<p>${rfExcel().length?'TODOS LOS CONTENEDORES ESTÁN UBICADOS.':'SIN CONTENEDORES DEL EXCEL. CÁRGUELO EN EL PLANO OPERATIVO, O TOQUE UNA POSICIÓN Y ESCRIBA EL NÚMERO.'}</p>`)}
+return(lost.length?`<h4>REUBICAR (${lost.length})</h4><p>ESTABAN EN POSICIONES QUE NO EXISTEN EN EL DIBUJO.</p>`+lost.map(([k,u])=>item(u,esc(rfEtB(k)))).join(''):'')+`<h4>SIN UBICAR (${pend.length})</h4>`+(pend.length?'<p>LIBERADOS A MANO, SIN CUPO, O SOLO QUEDA ESPACIO QUE TAPA PUERTAS.</p>':'')+(pend.length?pend.map(o=>item(o.id,(o.lg?o.lg+"' ":'')+esc(o.grp))).join(''):`<p>${rfExcel().length?'TODOS LOS CONTENEDORES ESTÁN UBICADOS.':'SIN CONTENEDORES DEL EXCEL. CÁRGUELO EN EL PLANO OPERATIVO, O TOQUE UNA POSICIÓN Y ESCRIBA EL NÚMERO.'}</p>`)}
 function rfMsg(){return RFSEL?`<div class="rfmsg"><span>TOQUE LA POSICIÓN PARA ${esc(RFSEL)}</span><button type="button" class="btn alt sm" onclick="rfPick('')">CANCELAR</button></div>`:''}
 /* REEFER con la misma plantilla y semáforos del PLANO FISCALIZACIÓN */
 var RFSF='';
@@ -5999,6 +6002,14 @@ function rfZoom(z){RFZ=Math.max(1,Math.min(5,z));if(RFZ<1.2)RFZ=1;const s=docume
 function rfPaint(){const s=document.getElementById('rfsvg');if(!s)return;rfRe();rfAuto();document.getElementById('rflst').innerHTML=rfTabla();document.getElementById('rfctl').innerHTML=rfCtl();s.innerHTML=rfSvg();document.getElementById('rfmsg').innerHTML=rfMsg();document.getElementById('rfside').innerHTML=rfSide();document.getElementById('rftot').innerHTML=rfTot();document.getElementById('rfsem').innerHTML=rfSem();document.getElementById('rfposn').textContent=rfPos()}
 function rfPick(id){if(id&&!rfCan())return ok('SU ROL SOLO PUEDE VISUALIZAR EL PLANO.',1);RFSEL=RFSEL===id?'':id;RFQ='';const q=document.getElementById('rfq');if(q)q.value='';rfPaint()}
 function rfFind(v){RFQ=v;const s=document.getElementById('rfsvg');if(!s)return;s.innerHTML=rfSvg();const h=s.querySelector('.rfs.hit');if(h)try{h.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}return!!h}
+/* NO TAPAR PUERTAS: si ya hay un contenedor tendido, se evita ocupar en la misma fila el módulo contrario (14↔20 y 20↔24) */
+const RF_PAR=[['14','20'],['20','24']];
+const rfBay=k=>k.includes('-V-')?'':k.slice(3,5);
+function rfPartners(k,M){const b=rfBay(k);return b?RF_PAR.map(([x,y])=>b===x?y:b===y?x:'').filter(Boolean).map(o=>k.slice(0,3)+o+k.slice(5)).filter(q=>M[q]):[]}
+function rfClashes(M){const L=[];for(const k in M)for(const [a,b] of RF_PAR){if(rfBay(k)!==a)continue;const k2=k.slice(0,3)+b+k.slice(5);if(M[k2])L.push({id:k+'|'+k2,sig:rfN(M[k])+'|'+rfN(M[k2]),k1:k,k2})}return L}
+/* inspección primero en la columna 30; la 20 queda de última porque frena dos columnas */
+const rfInsp=g=>/^(DIAN|ICA|INV|PRE|REC)/i.test(g||'');
+function rfOrder(g){const i=rfInsp(g),L=[];for(const bay of i?['30','14','24','02','06','10','20']:['02','06','10','14','24','20','30'])for(const b of i?['B16','B17','B18','B19']:['B19','B18','B17','B16'])for(const r of 'FEDCBA')L.push(b+bay+r);L.push('B19-V-1','B19-V-2','B19-V-3');return L.map(k=>RF_USE.find(p=>p.k===k)).filter(Boolean)}
 /* UBICACIÓN AUTOMÁTICA: cada unidad REEFER sin posición toma la primera libre de su tamaño.
    20' usa posiciones de 20' (si no quedan, una de 40'); 40'/45' o sin tamaño solo posiciones de 40'.
    Lo ubicado a mano no se mueve y lo liberado a mano no se vuelve a ubicar solo. */
@@ -6009,8 +6020,8 @@ const M=rfGet(),auto=rfList('spb_rfauto'),free=rfList('spb_rffree'),valid=new Se
 /* sale lo que se ubicó solo y ya no está en el Excel, y lo que quedó en posiciones que no existen */
 for(const k of Object.keys(M)){const n=rfN(M[k]);if(!valid.has(k)||(auto.has(n)&&!ids.has(n))){delete M[k];ch=true}}
 const put=new Set(Object.values(M).map(rfN));
-for(const o of U){const n=rfN(o.id);if(put.has(n)||free.has(n))continue;
-const libre=sz=>RF_USE.find(p=>p.sz===sz&&!M[p.k]),p=o.lg===20?libre(20)||libre(40):libre(40);
+for(const o of [...U].sort((a,b)=>rfInsp(b.grp)-rfInsp(a.grp))){const n=rfN(o.id);if(put.has(n)||free.has(n))continue;
+const ord=rfOrder(o.grp),libre=sz=>ord.find(p=>p.sz===sz&&!M[p.k]&&!rfPartners(p.k,M).length),p=o.lg===20?libre(20)||libre(40):libre(40);
 if(!p)continue;M[p.k]=o.id;put.add(n);auto.add(n);ch=true;
 try{LOG('PLANO REEFER: '+o.id+' UBICADO AUTOMÁTICAMENTE EN '+p.k)}catch(e){}}
 for(const u of Object.values(M)){const n=rfN(u);if(ids.has(n)&&!auto.has(n)){auto.add(n);ch=true}}
@@ -6020,7 +6031,11 @@ function rfPlace(id,k){const F=rfList('spb_rffree');if(F.delete(rfN(id)))rfKeep(
 try{LOG('PLANO REEFER: '+id+' UBICADO EN '+k+(other?(from?' (INTERCAMBIO CON '+other+')':' (SALE '+other+')'):''))}catch(e){}}
 function rfTry(id,k){if(!rfCan())return ok('SU ROL SOLO PUEDE VISUALIZAR EL PLANO.',1);if(!RF_USE.some(q=>q.k===k))return ok('LA POSICIÓN '+rfEtB(k)+' ESTÁ BLOQUEADA.',1);const M=rfGet(),p=RF_POS.find(q=>q.k===k),o=rfExcel().find(q=>rfN(q.id)===rfN(id));
 if(M[k]&&rfN(M[k])!==rfN(id)&&!rfKeyOf(M,id))return ok('LA POSICIÓN '+rfEtB(k)+' ESTÁ OCUPADA POR '+M[k]+'. LIBÉRELA PRIMERO.',1);
-rfPlace(id,k);RFSEL='';rfPaint();ok(o&&o.lg>20&&p.sz===20?'ATENCIÓN: '+id+' ES DE '+o.lg+"' Y "+rfEtB(k)+" ES UNA POSICIÓN DE 20'.":id+' UBICADO EN '+rfEtB(k)+'.',!!(o&&o.lg>20&&p.sz===20))}
+const go=()=>{rfPlace(id,k);RFSEL='';rfPaint();ok(o&&o.lg>20&&p.sz===20?'ATENCIÓN: '+id+' ES DE '+o.lg+"' Y "+rfEtB(k)+" ES UNA POSICIÓN DE 20'.":id+' UBICADO EN '+rfEtB(k)+'.',!!(o&&o.lg>20&&p.sz===20))};
+/* si tapa puertas, tarjeta de advertencia que se debe confirmar */
+const N={...M},from=rfKeyOf(N,id),other=N[k];if(from===k)return go();if(from)delete N[from];if(other&&from)N[from]=other;N[k]=id;
+const T=rfClashes(N).filter(c=>(c.k1===k||c.k2===k||(other&&(c.k1===from||c.k2===from)))&&!rfClashes(M).some(x=>x.id===c.id&&x.sig===c.sig));if(!T.length)return go();
+cnfAsk('⚠ ADVERTENCIA: SE TAPAN PUERTAS','VA A UBICAR <b>'+esc(id)+'</b> EN <b>'+rfEtB(k)+'</b>'+T.map(c=>'<div class="pzd"><b>'+c.k1+' · '+esc(N[c.k1])+'</b><span>↔</span><b>'+c.k2+' · '+esc(N[c.k2])+'</b></div>').join(''),'SÍ, UBICAR',()=>{dlgX();go()},()=>{RFSEL='';rfPaint()})}
 function rfTap(k,e){const box=document.getElementById('rfbox');
 if(e&&false){const r=box.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;rfZoom(4);box.scrollTo(box.scrollWidth*fx-r.width/2,box.scrollHeight*fy-box.clientHeight/2);return}
 if(RFSEL)return rfTry(RFSEL,k);
