@@ -1634,6 +1634,17 @@ label.pfcard{cursor:pointer}.pfgo svg{width:14px;height:14px;vertical-align:-2px
 .pfsgc{font-size:10px!important;min-width:18px!important}
 .pfsgt{font-size:13px!important}
 .pfsgu span{font-size:9px!important;padding:1px 5px!important}
+/* unidades por grupo en UNA columna; la tarjeta conserva su alto y la lista se desplaza por dentro */
+.pfside .pfscb{height:420px;overflow:auto}.pfside .pfscb>*{flex:none}
+.pfside .pfscb>.pfsg.on{flex:1 1 0;min-height:110px;display:flex;flex-direction:column}
+.pfside .pfsg.on>.pfsgh{flex:none}
+/* panel lateral del plano: las tarjetas se reparten todo el alto, sin hueco abajo */
+html body #app .pfw .pfside .pfsdi{display:flex;flex-direction:column;height:100%}
+html body #app .pfw .pfsdi>.pffc,html body #app .pfw .pfsdi>.pfbkc,html body #app .pfw .pfsdi>.pfcv{flex:1 0 auto;align-content:space-evenly}
+html body #app .pfw .pfsdi>.pffc,html body #app .pfw .pfsdi>.pfbkc{display:flex;flex-direction:column}
+html body #app .pfw .pfsdi>.pffc .pffl{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+html body #app .pfw .pfsdi>.pfbkc{justify-content:space-evenly}
+.pfside .pfsgu{flex:1;min-height:0;overflow:auto;flex-direction:column;flex-wrap:nowrap}.pfside .pfsgu span{flex:none;display:flex;gap:6px}.pfside .pfsgu span i{margin-left:auto}
 .pfcv{padding:9px 10px!important;gap:4px!important}
 .pfcv span{font-size:9px!important}
 .pfcv i{width:14px!important;height:10px!important;margin-right:6px!important}
@@ -4842,8 +4853,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')mvPopX()});/* v240 �
 function pfFiltC(){const FO=[['','TODAS LAS UNIDADES'],['DIA','DIAN'],['ICA','ICA / INVIMA'],['PRE','RECONOCIMIENTO'],['VAC','VACIADOS']];
 return`<div class="card pffc"><b>MOSTRAR</b><div class="pffl" role="radiogroup" aria-label="MOSTRAR">${FO.map(([k,t])=>`<button type="button" role="radio" aria-checked="${PFG===k}" class="${PFG===k?'on':''}" onclick="PFG='${k}';PFMN='';go('plf',1)"><i></i>${t}</button>`).join('')}</div></div>`}
 /* v245 · plano mejor distribuido: el panel lateral se puede ocultar para que el plano use todo el ancho (queda guardado) */
-var PFSC=0;try{PFSC=localStorage.getItem('spb_pf_side')==='0'?0:1}catch(e){PFSC=1}
-function pfSideT(){PFSC=PFSC?0:1;try{localStorage.setItem('spb_pf_side',PFSC?'1':'0')}catch(e){}go('plf',1)}
+/* el panel lateral del plano es fijo: no se oculta */const PFSC=0;
 /* v254 · ETIQUETA DE TIPO DE CARGA: en cada fila o columna del plano donde hay varios tipos de carga (DIAN, PRE, ICA, INVIMA, VACIADO),
    se marca cada tramo con su tipo y cantidad, en la franja del callejón junto a la fila */
 const PF_MIXT=u=>u.vac?'VACIADO':({DIA:'DIAN',PRE:'PRE',ICA:'ICA',INV:'INVIMA'})[u.grp]||u.grp||'—';
@@ -5235,10 +5245,10 @@ return`<div class="pfhero">${bg?`<div class="pfhbg" style="background-image:url(
 </div><div class="msg toast" id="m"></div>`}
 /* ---- pantalla PLANO FISCALIZACIÓN ---- */
 /* ajusta el plano al ancho disponible (mínimo 60 %; si no cabe, se desplaza) */
-let PF_S=0;function pfFit(){const w=document.querySelector('.pfpanel')||document.querySelector('.pfpw'),z=document.querySelector('.pfpz'),l=document.querySelector('.pfpl');if(!w||!z||!l)return;let s=1;if(!PFZ){const sw=(w.clientWidth-24)/PFWT;
+let PF_S=0;function pfFit(){const w=document.querySelector('.pfpanel')||document.querySelector('.pfpw'),z=document.querySelector('.pfpz'),l=document.querySelector('.pfpl');if(!w||!z||!l)return;/* se mide con la disposición original */document.body.classList.add('pfnat');let s=1;if(!PFZ){const sw=(w.clientWidth-24)/PFWT;
 /* ajustar también al alto de la ventana para que el plano quepa sin scroll */
-z.style.height='0px';const zr=z.getBoundingClientRect(),cd=z.closest('.pfcorp'),bc=cd?Math.max(0,cd.getBoundingClientRect().bottom-zr.bottom):0,cb=cd?cd.getBoundingClientRect().bottom:zr.bottom,pw=z.closest('.pfw'),lc=pw&&pw.lastElementChild,mn=z.closest('main'),pb=e=>e?parseFloat(getComputedStyle(e).paddingBottom)||0:0,bl=pb(mn)+pb(document.body)/* lo que aparece debajo (detalle, tabla) no achica el plano: así no se corre al tocar una posición */,av=innerHeight-(zr.top+scrollY)-bc-bl-2;/* v467: si sobra alto, la ZONA DE STAKING lo aprovecha */if(typeof cur!=='undefined'&&cur==='plf'){const ex=av/(PFH+PFXB0)>sw?Math.min(14,Math.max(0,Math.floor((av/sw-(PFH+PFXB0))/PFK)-3)):0;if(Math.abs(ex-PF_SXH)>2){PF_SXH=ex;PFXB=PFXB0+Math.round(ex*PFK);setTimeout(()=>{if(cur==='plf')go('plf',1)},0);return}}const tel=matchMedia('(max-width:700px),(max-height:500px) and (pointer:coarse)').matches,sh=(tel?innerHeight*.6:av)/(PFH+PFXB);
-s=Math.max(.3,Math.min(1,tel?sh:sw,sh>0?sh:sw))}PF_S=s;l.style.transform='scale('+s+')';z.style.width=PFWT*s+'px';z.style.height=(PFH+PFXB)*s+'px';z.style.setProperty('--s',s);/* v415: la tarjeta del plano llega hasta abajo de la ventana (sin franja vacía) */const cd2=z.closest('.pfcorp');if(cd2){cd2.style.minHeight='';if(!PFZ){const r2=cd2.getBoundingClientRect(),mn2=cd2.closest('main'),pb2=e=>e?parseFloat(getComputedStyle(e).paddingBottom)||0:0,fr=innerHeight-(r2.top+scrollY)-pb2(mn2)-pb2(document.body)-2;if(fr>r2.height+2)cd2.style.minHeight=Math.floor(fr)+'px'}}}
+z.style.height='0px';const zr=z.getBoundingClientRect(),cd=z.closest('.pfcorp'),bc=cd?Math.max(0,cd.getBoundingClientRect().bottom-zr.bottom):0,cb=cd?cd.getBoundingClientRect().bottom:zr.bottom,pw=z.closest('.pfw'),lc=pw&&pw.lastElementChild,mn=z.closest('main'),pb=e=>e?parseFloat(getComputedStyle(e).paddingBottom)||0:0,bl=pb(mn)+pb(document.body)/* lo que aparece debajo (detalle, tabla) no achica el plano: así no se corre al tocar una posición */,av=innerHeight-(zr.top+scrollY)-bc-bl-2;/* v467: si sobra alto, la ZONA DE STAKING lo aprovecha */if(typeof cur!=='undefined'&&cur==='plf'){const ex=av/(PFH+PFXB0)>sw?Math.min(14,Math.max(0,Math.floor((av/sw-(PFH+PFXB0))/PFK)-3)):0;if(Math.abs(ex-PF_SXH)>2){PF_SXH=ex;PFXB=PFXB0+Math.round(ex*PFK);setTimeout(()=>{if(cur==='plf')go('plf',1)},0);document.body.classList.remove('pfnat');return}}const tel=matchMedia('(max-width:700px),(max-height:500px) and (pointer:coarse)').matches,sh=(tel?innerHeight*.6:av)/(PFH+PFXB);
+s=Math.max(.3,Math.min(1,tel?sh:sw,sh>0?sh:sw))}PF_S=s;l.style.transform='scale('+s+')';z.style.width=PFWT*s+'px';z.style.height=(PFH+PFXB)*s+'px';z.style.setProperty('--s',s);/* v415: la tarjeta del plano llega hasta abajo de la ventana (sin franja vacía) */const cd2=z.closest('.pfcorp');if(cd2){cd2.style.minHeight='';if(!PFZ){const r2=cd2.getBoundingClientRect(),mn2=cd2.closest('main'),pb2=e=>e?parseFloat(getComputedStyle(e).paddingBottom)||0:0,fr=innerHeight-(r2.top+scrollY)-pb2(mn2)-pb2(document.body)-2;if(fr>r2.height+2)cd2.style.minHeight=Math.floor(fr)+'px'}};document.body.classList.remove('pfnat');if(typeof pfFull==='function')pfFull()}
 /* tarjeta dinámica con el detalle del contenedor al pasar el mouse por el plano */
 (function(){let tp=null,cu=null;
 const G=u=>u.vac?'VACIADO'+(u.op?' '+u.op:''):({DIA:'DIAN',ICA:'ICA',INV:'INVIMA',PRE:'RECONOCIMIENTO'})[u.grp]||u.grp||'—';
@@ -5319,11 +5329,11 @@ return`<div class="pfs pfstk1${L.length?' us':''}${mv?' pfstgt':''}" data-s="${P
 /* v471 · LISTA DE CONTENEDORES al lado del STAKING: todas las unidades del plano con su tipo y ubicación.
    Si no cabe: se reparte en columnas (como un periódico) y luego se desplaza por dentro, con los títulos fijos; el buscador filtra al escribir */
 var PFLQ='';
-function pfLstC(c,G,C){const ORD=['DIAN','ICA','INVIMA','PRE','VACIADO'],L=(c.list||[]).filter(u=>!u.tras).slice().sort((a,b)=>(((ORD.indexOf(G(a))+1)||9)-((ORD.indexOf(G(b))+1)||9))||String(a.id).localeCompare(String(b.id)));
+function pfLstC(c,G,C){const ORD=['DIAN','ICA','INVIMA','PRE','VACIADO'],L=(c.list||[]).filter(u=>!u.tras&&(!PFG||(PFG==='PREST'?/PRESTADA/.test(u.w):PFG==='VAC'?u.vac:PFG==='ICA'?['ICA','INV'].includes(u.grp)&&!u.vac:u.grp===PFG&&!u.vac)))/* la lista sigue el filtro MOSTRAR */.slice().sort((a,b)=>(((ORD.indexOf(G(a))+1)||9)-((ORD.indexOf(G(b))+1)||9))||String(a.id).localeCompare(String(b.id)));
 const ub=u=>u.z==='ZONA STAKING'?'STK':(u.p||'SIN UBIC.'),q=PFLQ.trim().toUpperCase();
 const rows=L.map(u=>{const g=G(u),k=(u.id+' '+g+' '+ub(u)).toUpperCase();return`<button type="button" class="pflr${PFSEL===u.id?' on':''}" data-l="${esc(u.id)}" data-k="${esc(k)}"${q&&!k.includes(q)?' hidden':''} onclick="event.stopPropagation();pfLstSel('${esc(u.id)}')" title="${esc(u.id+' · '+g+' · '+(u.z==='ZONA STAKING'?'ZONA DE STAKING':ub(u)))}"><span>${esc(u.id)}</span><i style="--c:${C(u)}"${u.grp==='INV'&&!u.vac?' class="dk"':''}>${esc(g)}</i><em>${esc(ub(u))}</em></button>`}).join('');
 const hd='<div class="pflh"><span>UNIDAD</span><span>TIPO</span><span>UBIC.</span></div>';
-return`<section class="pflst" onclick="event.stopPropagation()"><header><b>LISTA DE CONTENEDORES</b><span class="pfln">${q?L.filter(u=>(u.id+' '+G(u)+' '+ub(u)).toUpperCase().includes(q)).length+' / '+L.length:L.length}</span><label class="pflq"><i>⌕</i><input type="search" value="${esc(PFLQ)}" placeholder="BUSCAR" aria-label="BUSCAR EN LA LISTA DE CONTENEDORES" oninput="pfLstQ(this.value)" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()"></label></header><div class="pflhs">${hd.repeat(3)}</div><div class="pflb">${L.length?`<div class="pflc">${rows}</div>`:'<div class="pfle">SIN UNIDADES EN EL PLANO</div>'}</div></section>`}
+return`<section class="pflst" onclick="event.stopPropagation()"><header><b>LISTA DE CONTENEDORES</b><span class="pfln">${q?L.filter(u=>(u.id+' '+G(u)+' '+ub(u)).toUpperCase().includes(q)).length+' / '+L.length:L.length}</span><label class="pflq"><i>⌕</i><input type="search" value="${esc(PFLQ)}" placeholder="BUSCAR" aria-label="BUSCAR EN LA LISTA DE CONTENEDORES" oninput="pfLstQ(this.value)" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()"></label></header><div class="pflhs">${hd.repeat(3)}</div><div class="pflb">${L.length?`<div class="pflc">${rows}</div>`:`<div class="pfle">${PFG?'SIN UNIDADES EN ESTE FILTRO':'SIN UNIDADES EN EL PLANO'}</div>`}</div></section>`}
 /* v472: al tocar una unidad de la lista la pantalla NO salta: se conserva la posición de la página y de la lista */
 function pfLstSel(id,fromPlan){/* v473: SIN volver a dibujar el plano (eso hacía saltar la pantalla): solo se cambia el resaltado */
 const c=pfCalc(),u=c&&c.list.find(x=>x.id===id);if(!u)return;PFSS='';
@@ -5460,7 +5470,7 @@ const fgrp=`<div class="pffg"><label class="pffb1 pri" title="SELECCIONE UNO O V
 const utc='';const utc0=`<div class="card pfuc${PFUT?' open':''}"><button type="button" class="pfutc${PFUT?' on':''}" onclick="PFUT=PFUT?0:1;go('plf',1)" aria-expanded="${PFUT?'true':'false'}" title="${c.alto?`VOLUMEN DIAN ALTO: ${c.diaN} DIA PARA ${c.capD} POSICIONES · MARQUE LO QUE SE VA A TENDER`:`VOLUMEN DIAN NORMAL: ${c.diaN} DIA PARA ${c.capD} POSICIONES`}"><span><small>DIAN QUE NO CABEN${c.alto?' · <em class="pf1a">DIAN ALTO</em>':''}</small><span class="pfchs">${chip('A ZONA ICA/INVIMA',ev('ica'))}</span></span><i>▾</i></button>${PFUT?`<div class="pfutb3 pf2"><div class="pf2h"><b>¿LAS DIA QUE NO CABEN VAN A ICA / INVIMA?</b><small class="${c.alto?'pf2w':''}">${c.alto?`VOLUMEN DIAN ALTO: ${c.diaN} DIA PARA ${c.capD} POSICIONES · MARQUE LO QUE SE VA A TENDER`:`VOLUMEN DIAN NORMAL: ${c.diaN} DIA PARA ${c.capD} POSICIONES`}</small></div><div class="pf2g">${UG.join('')}${OP.join('')}</div><div class="pf2f"><button type="button" class="pf2c" onclick="PFUT=0;go('plf',1)">✓ CONFIRMAR</button></div></div>`:''}</div>`;
 const qs=`<div class="card pfmain" id="pfqs"><div class="pfmh pf1r"><span class="pfmi">${IC_UP?'':''}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M9 10v10M15 10v10" stroke="currentColor" stroke-width="2"/></svg></span>${(()=>{const k=pfCap(c);return k.dem>k.cap?`<button type="button" class="pfalc" onclick="pfAlarm(pfCalc())">⚠ CAPACIDAD SUPERADA · ${k.dem}/${k.cap}</button>`:k.pct>=90?`<span class="pfalc w">COBERTIZO AL ${k.pct}% · ${k.dem}/${k.cap}</span>`:''})()}<div class="pfmt"><b>PLANO FISCALIZACIÓN</b><small>${fl.length?`${fch2?'TENDIDO DEL '+pfFd(fch2)+' · ':''}${fl.length} ARCHIVO${fl.length===1?'':'S'} CARGADO${fl.length===1?'':'S'}`:isCtl()?''/* v333: el controlador no ve el aviso SIN EXCEL */:'<span class="opzrf" title="NO HAY EXCEL DE PROGRAMACIÓN CARGADO">⚑ SIN EXCEL</span> CARGUE EL EXCEL EN EL PLANO OPERATIVO'}</small></div>${tool}${pfNav(c)}</div>
 </div>`;
-return`<div class="pfw"><div class="pfone">${qs}<div class="card pfpw pfcorp pfnobn"><div class="pfbody${PFSC?' pfsc':''}"><aside class="pfside">${PFSC?`<div class="pfrail" onclick="pfSideT()" title="MOSTRAR EL PANEL"><b>${c.list.filter(u=>u.z&&u.z!=='ZONA STAKING').length}</b><small>TENDIDAS</small><b>${c.nStk}</b><small>STAKING</small><span>PANEL</span></div>`:''}${PFSC?'':'<div class="pfredge" onclick="pfSideT()" title="OCULTAR EL PANEL Y AGRANDAR EL PLANO"></div>'}<div class="pfsdi">${OP.length?utc:''}${rtab}${pfFiltC()}${bkc}<div class="pflg pfcv"><b>CONVENCIONES</b><span><i style="background:#fff;box-shadow:inset -5px 0 0 #0b3a6e"></i>PUERTA = SEMÁFORO</span><span><i style="background:#4F8BD1"></i>INVIMA</span><span><i style="background:#33C8F5"></i>ICA</span><span><i style="background:#9BBFE8"></i>DIAN</span><span><i style="background:#FFD23F"></i>RECONOCIMIENTO (PRE)</span><span><i class="gv"></i>VACIADO</span><span><i style="background:#d9dcdf"></i>ZONA STAKING</span>${c.nStk?'<span><i style="background:#7cc8f2"></i>ARRUMADA EN STAKING (NO CUPO)</span>':''}${PFBK.size?'<span><i class="pfbki"></i>POSICIÓN BLOQUEADA</span>':''}<span><i style="background:#eef0f2"></i>LIBRE / SIN USO</span><b style="margin-top:6px">ETAPA (PUNTO DE COLOR)</b><span><i class="pfsmk" style="--sm:#9aa6b5"></i>PROGRAMADO</span><span><i class="pfsmk" style="--sm:#f5b800"></i>EN INSPECCIÓN</span><span><i class="pfsmk" style="--sm:#1e9e4a"></i>FINALIZADO</span><span><i class="pfsmk" style="--sm:#d93025"></i>CONSIGNA / NO FINALIZADA</span></div></div></aside><div class="pfpanel"><div class="pfpz" style="--s:${PF_S||1};${PF_S?`width:${PFWT*PF_S}px;height:${(PFH+PFXB)*PF_S}px`:''}"><div class="pfpl" style="width:${PFWT}px;height:${PFH+PFXB}px${PF_S?`;transform:scale(${PF_S})`:''}"><div class="pfpi" style="position:absolute;left:${PFML}px;top:${PFMT}px;width:${PFW}px;height:${PFH+PFXB-PFMT}px">${zbg}${deco}${pfStkL(c)}${slots}${pfMixL(c,SBx,X)}${zctl}${sctl}</div></div></div></div></div><svg class="pfcw" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C 300 20 640 30 900 75 S 1300 110 1440 60 L1440 120 L0 120Z" fill="#9fd2f7" opacity=".6"/><path d="M0 95 C 360 55 720 75 1000 100 S 1320 115 1440 92 L1440 120 L0 120Z" fill="#1aa3f0" opacity=".55"/></svg></div></div>
+return`<div class="pfw"><div class="pfone">${qs}<div class="card pfpw pfcorp pfnobn"><div class="pfbody${PFSC?' pfsc':''}"><aside class="pfside"><div class="pfsdi">${OP.length?utc:''}${pfFiltC()}${bkc}<div class="pflg pfcv"><b>CONVENCIONES</b><span><i style="background:#fff;box-shadow:inset -5px 0 0 #0b3a6e"></i>PUERTA = SEMÁFORO</span><span><i style="background:#4F8BD1"></i>INVIMA</span><span><i style="background:#33C8F5"></i>ICA</span><span><i style="background:#9BBFE8"></i>DIAN</span><span><i style="background:#FFD23F"></i>RECONOCIMIENTO (PRE)</span><span><i class="gv"></i>VACIADO</span><span><i style="background:#d9dcdf"></i>ZONA STAKING</span>${c.nStk?'<span><i style="background:#7cc8f2"></i>ARRUMADA EN STAKING (NO CUPO)</span>':''}${PFBK.size?'<span><i class="pfbki"></i>POSICIÓN BLOQUEADA</span>':''}<span><i style="background:#eef0f2"></i>LIBRE / SIN USO</span><b style="margin-top:6px">ETAPA (PUNTO DE COLOR)</b><span><i class="pfsmk" style="--sm:#9aa6b5"></i>PROGRAMADO</span><span><i class="pfsmk" style="--sm:#f5b800"></i>EN INSPECCIÓN</span><span><i class="pfsmk" style="--sm:#1e9e4a"></i>FINALIZADO</span><span><i class="pfsmk" style="--sm:#d93025"></i>CONSIGNA / NO FINALIZADA</span></div></div></aside><div class="pfpanel"><div class="pfpz" style="--s:${PF_S||1};${PF_S?`width:${PFWT*PF_S}px;height:${(PFH+PFXB)*PF_S}px`:''}"><div class="pfpl" style="width:${PFWT}px;height:${PFH+PFXB}px${PF_S?`;transform:scale(${PF_S})`:''}"><div class="pfpi" style="position:absolute;left:${PFML}px;top:${PFMT}px;width:${PFW}px;height:${PFH+PFXB-PFMT}px">${zbg}${deco}${pfStkL(c)}${slots}${pfMixL(c,SBx,X)}${zctl}${sctl}</div></div></div></div></div><svg class="pfcw" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C 300 20 640 30 900 75 S 1300 110 1440 60 L1440 120 L0 120Z" fill="#9fd2f7" opacity=".6"/><path d="M0 95 C 360 55 720 75 1000 100 S 1320 115 1440 92 L1440 120 L0 120Z" fill="#1aa3f0" opacity=".55"/></svg></div></div>
 
 ${PFLS||q?`<div class="card pftb"><table><thead><tr><th>POSICIÓN</th><th>ZONA</th><th>UNIDAD</th><th>TAMAÑO</th><th>FUENTE</th><th>GRP</th><th>TIPO DE INSPECCIÓN</th><th>PERFIL</th><th>UBICACIÓN ACTUAL</th><th>TIME IN</th><th>MOTIVO</th></tr></thead><tbody>${rows||'<tr><td colspan="11">NINGUNA UNIDAD DE ESTE EXCEL VA A FISCALIZACION.</td></tr>'}</tbody></table></div>`:''}
 </div><div class="msg toast" id="m"></div>`}
@@ -5899,7 +5909,8 @@ addEventListener('resize',()=>{seen=null;document.querySelectorAll('.mapdots').f
 .rfoff{cursor:pointer}.rfbox .rfoff rect{fill:#fff!important;stroke:#d93025!important;stroke-width:.8;stroke-dasharray:2.4 1.4}.rfbox .rfoff text{fill:#b3261e!important;font-weight:800}.rfoff rect{fill:#c9ced6;stroke:#8696a8;stroke-width:.6;stroke-dasharray:2 1.5}
 .rfbox text{font:700 5.6px Montserrat,system-ui,sans-serif;fill:#33475b;pointer-events:none;text-anchor:middle}
 .rfbox .rfs.on text{fill:#fff}.rfbox .rfs.mv text,.rfbox .rfs.hit text{fill:#3A2C00}
-.rfbox text.rfn{fill:#8696a8;font-size:4.6px}
+.rfbox text.rfn{fill:#111;font-size:6.8px}.rfbox .rfoff text.rfn{font-size:4.6px}
+.rfbox .rfs:not(.on):not(.mv):not(.hit):not(:hover):not(:focus-visible)>rect:not(.rfsm):not([style]){fill:#fff;stroke:#111;stroke-width:.7}
 @media(max-width:800px){.rfwrap{grid-template-columns:1fr}.rfside{max-height:220px}.rfbar input{width:100%}}
 </style>
 <script>
@@ -5916,11 +5927,38 @@ const rfEt=k=>k,rfEtB=k=>k;/* cada bloque con su propio número: B19, B18, B17 y
 const RF_POS=(()=>{const L=[];for(const [b,y,from] of RF_BANDS)for(let c=from;c<RF_COLS.length;c++)for(let r=0;r<RF_ROWS;r++){const [x0,x1]=RF_COLS[c];L.push({k:RF_NOM[b]+RF_BAY[c]+'FEDCBA'[r],b,x:x0,y:y+r*RF_H,w:x1-x0,h:RF_H-1.4,sz:40})}
 /* espacios de vehículos junto al cuarto frío; van al final para llenarse de últimos */
 [28.5,48.5,68.5].forEach((y,i)=>L.push({k:'B19-V-'+(i+1),b:'A',x:80,y,w:49,h:RF_H-1.4,sz:40}));return L})();
-/* bloqueo de posiciones: lo elegido a mano manda sobre lo desactivado del dibujo */
+/* MATRIZ POR NIVELES (derecha del plano): bahías 14, 20, 24 y 30, niveles 1 a 4. El nivel 1 es la MISMA posición del plano; del 2 al 4 son posiciones propias (B1614A2…) */
+const RF_MXB=['14','20','24','30'],RF_MX1=[],RF_MXH=17.4;
+for(const [b,y] of RF_BANDS)RF_MXB.forEach((bay,i)=>[...'ABCDEF'].forEach((f,j)=>{for(let n=1;n<=4;n++)(n>1?RF_POS:RF_MX1).push({k:RF_NOM[b]+bay+f+(n>1?n:''),b,x:472+i*158+j*24,y:y-.3+(4-n)*RF_MXH,w:23,h:16,sz:40,mx:n})}));
+function rfMx(){let g='<path d="M441 0H1093V420H441Z" fill="none" stroke="#1c2b3a" stroke-width="1"/>';/* marco igual al de la vista aérea */for(const [b,y] of RF_BANDS){const H=4*RF_MXH,t=(s,x,y0,d,st)=>[...s].map((c,k)=>`<text x="${x}" y="${y0+k*d}" style="${st}">${c}</text>`).join('');
+g+=`<rect x="446" y="${y-3}" width="646" height="${H+4}" fill="none" stroke="#1c2b3a" stroke-width="1"/><rect x="448" y="${y-.3}" width="11" height="${H-1.4}" fill="#fff" stroke="#1c2b3a" stroke-width="1"/>`+t(RF_NOM[b],453.5,y+24,12,'font-size:10px;font-weight:800;fill:#111');
+RF_MXB.forEach((bay,i)=>{const x=462+i*158;g+=`<rect x="${x}" y="${y-.3}" width="8.5" height="${H-1.4}" fill="#a9c8ea" stroke="#1c2b3a" stroke-width=".6"/>`+t(RF_NOM[b]+bay,x+4.25,y+16,10,'font-size:7px;font-weight:800;fill:#111')
+/* encabezado de columnas A–F sobre cada bahía */
+g+=[...'ABCDEF'].map((f,j)=>`<text x="${472+i*158+j*24+11.5}" y="${y-4.5}" style="font-size:7.5px;font-weight:800;fill:#111">${f}</text>`).join('')})}
+return g}
+/* bloqueo de posiciones: lo elegido a mano manda sobre lo desactivado del dibujo. Las claves 'C:' son los bloqueos por columna; los antiguos (por fila, 'F:') se ignoran */
 function rfBkM(){try{return JSON.parse(localStorage.getItem('spb_rfbk'))||{}}catch(e){return{}}}
-const rfBlk=(p,B)=>{const v=(B||rfBkM())[p.k];return !!v};
+/* REGLAS DE APILADO: 1) una columna solo admite un tamaño (20' o 40'; 45' no se ubica) 2) se llena de abajo hacia arriba 3) con carga encima no se mueve, retira ni intercambia 4) se bloquea completa o parcial, siempre de arriba hacia abajo */
+const rfPila=k=>{if(k.includes('-V-'))return[k];const s=k.slice(0,6);return RF_MXB.includes(k.slice(3,5))?[s,s+'2',s+'3',s+'4']:[s]};
+const rfPilaOc=(k,M)=>rfPila(k).some(x=>M[x]);
+const rfBlk=(p,B,M)=>{B=B||rfBkM();return !!B['C:'+p.k]&&!(M||rfGet())[p.k]};
+function rfSize(id){const n=rfN(id),o=rfExcel().find(q=>rfN(q.id)===n);return(o&&o.lg)||+rfBkM()['S:'+n]||0}
+function rfSzSet(id,v){const B=rfBkM();B['S:'+rfN(id)]=v;try{localStorage.setItem('spb_rfbk',JSON.stringify(B))}catch(e){ok('NO SE PUDO GUARDAR EN ESTE EQUIPO.',1)}}
+const rfSzOk=v=>v===20||v===40;
+const rfArriba=(k,M)=>{const c=rfPila(k);return c.slice(c.indexOf(k)+1).filter(x=>M[x])};
+/* '' si el cambio de M a N cumple las reglas; si no, el motivo */
+function rfRegla(M,N){const ks=[...new Set([...Object.keys(M),...Object.keys(N)])].filter(k=>M[k]!==N[k]);
+for(const k of ks)if(M[k]&&rfArriba(k,M).length)return M[k]+' TIENE UNIDADES ENCIMA. BAJE PRIMERO LAS DE ARRIBA.';
+for(const k of ks){const u=N[k];if(!u)continue;const c=rfPila(k),i=c.indexOf(k),sz=rfSize(u);
+if(!rfSzOk(sz))return u+' ES DE '+sz+"'. SOLO SE UBICAN CONTENEDORES DE 20' O 40'.";
+if(c.slice(0,i).some(x=>!N[x]))return 'NO SE PUEDE UBICAR EN EL NIVEL '+(i+1)+': FALTA CARGA DEBAJO.';
+const d=c.find(x=>x!==k&&N[x]&&rfSize(N[x])!==sz);if(d)return 'LA COLUMNA '+c[0]+' TIENE '+N[d]+' DE '+(rfSize(N[d])||'TAMAÑO SIN DEFINIR ')+"' Y "+u+' ES DE '+sz+"'. NO SE PUEDEN APILAR."}
+return ''}
+/* registros que ya incumplen las reglas: se señalan, no se mueven solos */
+function rfMal(M){const R={};for(const k in M){const c=rfPila(k),i=c.indexOf(k);if(i<0)continue;const sz=rfSize(M[k]),base=c.find(x=>M[x]);
+if(sz&&!rfSzOk(sz))R[k]='ES DE '+sz+"'";else if(c.slice(0,i).some(x=>!M[x]))R[k]='SIN CARGA DEBAJO';else if(base!==k&&sz!==rfSize(M[base]))R[k]='TAMAÑO DISTINTO AL DE ABAJO'}return R}
 let RF_USE=[];
-function rfRe(){const B=rfBkM();RF_USE=RF_POS.filter(p=>!rfBlk(p,B))}
+function rfRe(){const B=rfBkM(),M=rfGet();RF_USE=RF_POS.filter(p=>!rfBlk(p,B,M))}
 rfRe();
 const RF_ZB=[...['A','B','C','D'].flatMap(b=>b==='A'?[['BLOQUE B19',p=>p.b==='A'&&!p.k.includes('-V-')]]:[['BLOQUE '+RF_NOM[b]+' · 02–10',p=>p.b===b&&+p.k.slice(3,5)<=10],['BLOQUE '+RF_NOM[b]+' · 14–30',p=>p.b===b&&+p.k.slice(3,5)>10]]),['CUARTO FRÍO',p=>p.k.includes('-V-')]];
 const RF_FG=[['','TODAS LAS UNIDADES'],['^DIAN','DIAN'],['^(ICA|INV)','ICA / INVIMA'],['^PRE','RECONOCIMIENTO'],['^VAC','VACIADOS']];
@@ -5932,7 +5970,7 @@ function rfSet(m){try{localStorage.setItem('spb_rfpos',JSON.stringify(m))}catch(
 /* contenedores del Excel cargado que la matriz envía a REEFER */
 function rfExcel(){try{return pydUnits('REEFER').map(o=>({id:String(o.x._id||'').toUpperCase(),lg:parseInt(o.x._lg,10)||0,grp:o.x.grp||''})).filter((o,i,L)=>o.id&&L.findIndex(q=>rfN(q.id)===rfN(o.id))===i)}catch(e){return[]}}
 function rfKeyOf(M,id){const n=rfN(id);return Object.keys(M).find(k=>rfN(M[k])===n)||''}
-function rfSvg(){const M=rfGet(),q=rfN(RFQ),SM=pfSemMap(),BK=rfBkM(),GR=new Map(rfExcel().map(o=>[rfN(o.id),String(o.grp).toUpperCase()]));
+function rfSvg(){const M=rfGet(),MAL=rfMal(M),q=rfN(RFQ),SM=pfSemMap(),BK=rfBkM(),GR=new Map(rfExcel().map(o=>[rfN(o.id),String(o.grp).toUpperCase()]));
 const ln=(d,x='')=>`<path d="${d}" fill="none" stroke="#1c2b3a" stroke-width="1" ${x}/>`;
 const arrow=(x,y,d,c)=>`<g transform="translate(${x} ${y})"><path d="${d}" fill="none" stroke="#111" stroke-width="5.4" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/></g>`;
 let g=ln('M-13 0V420')+ln('M7 0H436V420H7')+ln('M-2 1V418','stroke-dasharray="5 4"');
@@ -5943,31 +5981,38 @@ g+=arrow(3,10,'M6 0H-1V-6M-3.5-3.5L-1-6.5L1.5-3.5','#ffe600')+arrow(420,10,'M0 8
 for(const y of [110,210,310,410])g+=arrow(1,y,'M-3 7V0H5M2-2.5L5.5 0L2 2.5','#4a86d8');
 for(const y of [110,210,410])g+=arrow(419,y,'M-3 0H3V-7M.5-4L3-7.5L5.5-4','#4a86d8');
 /* cuartos fríos: cada uno junto a su posición */
-[1,2,3].forEach(n=>{const y=8.5+n*20;g+=`<rect x="131" y="${y-2}" width="53" height="15" fill="#fff" stroke="#1c2b3a" stroke-width=".8"/><text x="157.5" y="${y+7.5}">CUARTO FRÍO ${n}</text>`});
+[1,2,3].forEach(n=>{const y=8.5+n*20;g+=`<rect x="131" y="${y-2}" width="53" height="15" fill="#fff" stroke="#1c2b3a" stroke-width=".8"/><text x="157.5" y="${y+7.5}">CUARTO FRÍO ${4-n}</text>`});
 for(const [b,y] of RF_BANDS){for(const x of [238.5,349.5])g+=`<rect x="${x}" y="${y-1}" width="10" height="${RF_ROWS*RF_H}" fill="#fff" stroke="#1c2b3a" stroke-width=".8"/>`+[...'RACK'].map((t,k)=>`<text x="${x+5}" y="${y+23+k*9}">${t}</text>`).join('');
-g+=[...RF_NOM[b]].map((t,k)=>`<text x="13" y="${y+28+k*10}" style="font-size:8px">${t}</text>`).join('')}
-for(const p of RF_POS){if(rfBlk(p,BK)){g+=`<g class="rfoff" onclick="rfBkPos('${p.k}')"><title>${rfEtB(p.k)} · BLOQUEADA · TOQUE PARA HABILITAR</title><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/><text class="rfn" x="${p.x+p.w/2}" y="${p.y+7.2}">BLOQUEADO</text></g>`;continue}const u=M[p.k],c=['rfs'];if(u)c.push('on');if(u&&u===RFSEL)c.push('mv');if(q){if(u&&rfN(u).includes(q))c.push('hit');else c.push('dim')}else if((RFSF&&!(u&&PF_SEM[pfSemOf(SM,u)][2]===RFSF))||(RFFG&&!(u&&new RegExp(RFFG).test(GR.get(rfN(u))||''))))c.push('dim');
+g+=[...RF_NOM[b]].map((t,k)=>`<text x="13" y="${y+28+k*10}" style="font-size:10px;font-weight:800;fill:#111">${t}</text>`).join('')}
+g+=rfMx();
+ for(const p of [...RF_POS,...RF_MX1]){if(rfBlk(p,BK,M)){g+=`<g class="rfoff" onclick="rfBkPos('${p.k}',${p.mx||0})"><title>${rfEtB(p.k)} · BLOQUEADA · TOQUE PARA HABILITAR</title><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/><text class="rfn" x="${p.x+p.w/2}" y="${p.y+(p.mx?9.8:7.2)}"${p.mx?' style="font-size:3.8px"':''}>BLOQUEADO</text></g>`;continue}const u=M[p.k],c=['rfs'];if(u)c.push('on');const sz=u?rfSize(u):0,med=sz?sz+"'":'';if(sz===20)c.push('s20');if(u&&u===RFSEL)c.push('mv');if(q){if(u&&rfN(u).includes(q))c.push('hit');else c.push('dim')}else if((RFSF&&!(u&&PF_SEM[pfSemOf(SM,u)][2]===RFSF))||(RFFG&&!(u&&new RegExp(RFFG).test(GR.get(rfN(u))||''))))c.push('dim');
 const t=u?rfN(u).slice(p.sz===20?-6:-11):'';
 const bay=rfBay(p.k),warn=!u&&rfPartners(p.k,M).length,tap=u&&rfClashes(M).find(x=>x.k1===p.k||x.k2===p.k);
-const est=warn?' style="fill:#fff1c7;stroke:#b58a00;stroke-dasharray:2.4 1.4"':tap?' style="stroke:#ff8a00;stroke-width:1.8"':'';
-const puerta=u?`<rect x="${['20','30'].includes(bay)?p.x+p.w-2.6:p.x}" y="${p.y}" width="2.6" height="${p.h}" style="fill:#c62828;stroke:none"/>`:'';
-g+=`<g class="${c.join(' ')}" data-k="${p.k}" tabindex="0" role="button" aria-label="POSICIÓN ${rfEtB(p.k)} ${u?esc(u):'LIBRE'}" onclick="rfTap('${p.k}',event)" ondblclick="rfDbl('${p.k}',event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();rfTap('${p.k}')}" ondragover="event.preventDefault()" ondrop="rfDrop(event,'${p.k}')"><title>${rfEtB(p.k)} · ${p.sz}'${u?' · '+esc(u):warn?' · LIBRE, PERO TAPA PUERTAS':' · LIBRE'}${tap?' · PUERTAS TAPADAS':''}</title><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"${est}/>${puerta}<text ${u?'':'class="rfn" '}x="${p.x+p.w/2}" y="${p.y+7.2}">${u?esc(t):rfEt(p.k)}</text>${u?rfDot(SM,u,p):''}</g>`}
+const est=MAL[p.k]?' style="stroke:#e8590c;stroke-width:2;stroke-dasharray:3 1.5"':warn?' style="fill:#fff1c7;stroke:#b58a00;stroke-dasharray:2.4 1.4"':tap?' style="stroke:#ff8a00;stroke-width:1.8"':'';
+const puerta=u?`<rect x="${p.k.includes('-V-')||['20','30'].includes(bay)?p.x+p.w-2.6:p.x}" y="${p.y}" width="2.6" height="${p.h}" style="fill:#c62828;stroke:none"/>`:'';
+g+=`<g class="${c.join(' ')}" data-k="${p.k}" tabindex="0" role="button" aria-label="POSICIÓN ${rfEtB(p.k)} ${u?esc(u):'LIBRE'}" onclick="rfTap('${p.k}',event,${p.mx||0})" ondblclick="rfDbl('${p.k}',event)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();rfTap('${p.k}',null,${p.mx||0})}" ondragover="event.preventDefault()" ondrop="rfDrop(event,'${p.k}')"><title>${rfEtB(p.k)} · ${p.sz}'${u?' · '+esc(u):warn?' · LIBRE, PERO TAPA PUERTAS':' · LIBRE'}${tap?' · PUERTAS TAPADAS':''}${MAL[p.k]?' · REVISAR: '+MAL[p.k]:''}</title><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"${est}/>${puerta}${p.mx?(u?`<text x="${p.x+p.w/2}" y="${p.y+6.8}" style="font-size:5px">${esc(rfN(u).slice(0,-7))}${med?' · '+med:''}</text><text x="${p.x+p.w/2}" y="${p.y+13}" style="font-size:4.7px">${esc(rfN(u).slice(-7))}</text>`:`<text class="rfn" x="${p.x+p.w/2}" y="${p.y+11}" style="font-size:8px">${p.mx}</text>`):`<text ${u?'':'class="rfn" '}x="${p.x+p.w/2}" y="${p.y+7.2}">${u?esc(t)+(med?' · '+med:''):p.k.includes('-V-')?p.k.slice(4):p.k.slice(3)}</text>`}${u?rfDot(SM,u,p):''}</g>`}
 return g}
 function rfKpi(){const M=rfGet(),n=RF_USE.filter(p=>M[p.k]).length;
 return`<span>OCUPADAS <b>${n}</b></span><span>LIBRES <b>${RF_USE.length-n}</b></span><span>TOTAL <b>${RF_USE.length}</b></span>`+RF_BANDS.map(([b])=>{const L=RF_USE.filter(p=>p.b===b);return`<span>BLOQUE ${RF_NOM[b]} <b>${L.filter(p=>M[p.k]).length}/${L.length}</b></span>`}).join('')}
 function rfSide(){const M=rfGet(),valid=new Set(RF_USE.map(p=>p.k)),put=new Set(Object.entries(M).filter(([k])=>valid.has(k)).map(([,u])=>rfN(u)));
 const pend=rfExcel().filter(o=>!put.has(rfN(o.id))),lost=Object.entries(M).filter(([k])=>!valid.has(k));
 const item=(id,info)=>`<button type="button" class="${id===RFSEL?'sel':''}" data-id="${esc(id)}" onclick="rfPick(this.dataset.id)" ${rfCan()?'draggable="true"':''}><span>${esc(id)}</span><small>${info}</small></button>`;
-return(lost.length?`<h4>REUBICAR (${lost.length})</h4><p>ESTABAN EN POSICIONES QUE NO EXISTEN EN EL DIBUJO.</p>`+lost.map(([k,u])=>item(u,esc(rfEtB(k)))).join(''):'')+`<h4>SIN UBICAR (${pend.length})</h4>`+(pend.length?'<p>LIBERADOS A MANO, SIN CUPO, O SOLO QUEDA ESPACIO QUE TAPA PUERTAS.</p>':'')+(pend.length?pend.map(o=>item(o.id,(o.lg?o.lg+"' ":'')+esc(o.grp))).join(''):`<p>${rfExcel().length?'TODOS LOS CONTENEDORES ESTÁN UBICADOS.':'SIN CONTENEDORES DEL EXCEL. CÁRGUELO EN EL PLANO OPERATIVO, O TOQUE UNA POSICIÓN Y ESCRIBA EL NÚMERO.'}</p>`)}
+const mal=Object.entries(rfMal(M)).filter(([k])=>valid.has(k));
+return(mal.length?`<h4>⚠ REVISAR (${mal.length})</h4><p>INCUMPLEN LAS REGLAS DE APILADO.</p>`+mal.map(([k,m])=>item(M[k],esc(k+' · '+m))).join(''):'')+(lost.length?`<h4>REUBICAR (${lost.length})</h4><p>ESTABAN EN POSICIONES QUE NO EXISTEN EN EL DIBUJO.</p>`+lost.map(([k,u])=>item(u,esc(rfEtB(k)))).join(''):'')+`<h4>SIN UBICAR (${pend.length})</h4>`+(pend.length?'<p>LIBERADOS A MANO, SIN CUPO, O SOLO QUEDA ESPACIO QUE TAPA PUERTAS.</p>':'')+(pend.length?pend.map(o=>item(o.id,(o.lg?o.lg+"' ":'')+esc(o.grp))).join(''):`<p>${rfExcel().length?'TODOS LOS CONTENEDORES ESTÁN UBICADOS.':'SIN CONTENEDORES DEL EXCEL. CÁRGUELO EN EL PLANO OPERATIVO, O TOQUE UNA POSICIÓN Y ESCRIBA EL NÚMERO.'}</p>`)}
 function rfMsg(){return RFSEL?`<div class="rfmsg"><span>TOQUE LA POSICIÓN PARA ${esc(RFSEL)}</span><button type="button" class="btn alt sm" onclick="rfPick('')">CANCELAR</button></div>`:''}
 /* REEFER con la misma plantilla y semáforos del PLANO FISCALIZACIÓN */
 var RFSF='';
-function rfBkSet(L,v){const B=rfBkM();L.forEach(p=>B[p.k]=v);try{localStorage.setItem('spb_rfbk',JSON.stringify(B))}catch(e){return ok('NO SE PUDO GUARDAR EN ESTE EQUIPO.',1)}rfRe();rfPaint()}
+function rfBkSet(L,v){const B=rfBkM();L.forEach(p=>B['C:'+p.k]=v);try{localStorage.setItem('spb_rfbk',JSON.stringify(B))}catch(e){return ok('NO SE PUDO GUARDAR EN ESTE EQUIPO.',1)}rfRe();rfPaint()}
 const rfBkOk=()=>typeof pfCanBk==='function'?!!pfCanBk():rfCan();
-function rfBkPos(k){if(!rfBkOk())return ok('SU ROL SOLO PUEDE VISUALIZAR EL PLANO.',1);const p=RF_POS.find(q=>q.k===k),v=!rfBlk(p);if(v&&rfGet()[k])return ok('LA POSICIÓN '+rfEtB(k)+' ESTÁ OCUPADA.',1);
-cnfAsk(v?'BLOQUEAR POSICIÓN':'DESBLOQUEAR POSICIÓN',`VA A ${v?'BLOQUEAR':'DESBLOQUEAR'} LA POSICIÓN<br><b>${rfEtB(k)}</b>`,v?'SÍ, BLOQUEAR':'SÍ, DESBLOQUEAR',()=>{dlgX();rfBkSet([p],v);ok('POSICIÓN '+rfEtB(k)+(v?' BLOQUEADA.':' DESBLOQUEADA.'));try{LOG('PLANO REEFER: '+k+(v?' BLOQUEADA':' HABILITADA'))}catch(e){}})}
+function rfBkPos(k,mx){if(!rfBkOk())return ok('SU ROL SOLO PUEDE VISUALIZAR EL PLANO.',1);const p=RF_POS.find(q=>q.k===k),c=rfPila(k),i=c.indexOf(k),M=rfGet(),v=!rfBlk(p);
+/* frontal: bloquear el nivel n bloquea n y los de encima; desbloquear libera n y los de abajo. Aérea (sin nivel): toda la columna */
+const L=!mx?c:v?c.slice(i):c.slice(0,i+1);
+if(v&&L.some(x=>M[x]))return ok('NO SE PUEDE BLOQUEAR UN NIVEL OCUPADO. LIBÉRELO PRIMERO.',1);
+const nom=c.length===1?'POSICIÓN '+k:L.length===c.length?'COLUMNA '+c[0]+' (NIVELES 1 A 4)':'COLUMNA '+c[0]+' · NIVEL'+(L.length>1?'ES ':' ')+L.map(x=>c.indexOf(x)+1).join(', ');
+const col=RF_POS.filter(q=>L.includes(q.k));
+cnfAsk(v?'BLOQUEAR POSICIÓN':'DESBLOQUEAR POSICIÓN',`VA A ${v?'BLOQUEAR':'DESBLOQUEAR'}<br><b>${nom}</b>`,v?'SÍ, BLOQUEAR':'SÍ, DESBLOQUEAR',()=>{dlgX();rfBkSet(col,v);ok(nom+(v?': BLOQUEO APLICADO.':': DESBLOQUEO APLICADO.'));try{LOG('PLANO REEFER: '+nom+(v?' BLOQUEADA':' HABILITADA'))}catch(e){}})}
 /* por zona: bloquea las libres; si ya no queda ninguna libre, habilita la zona completa. Las ocupadas no se tocan */
-function rfBkZ(i){if(!rfBkOk())return rfPaint(),ok('SU ROL SOLO PUEDE VISUALIZAR EL PLANO.',1);const M=rfGet(),Z=RF_POS.filter(RF_ZB[i][1]),libres=Z.filter(p=>!M[p.k]&&!rfBlk(p)),v=libres.length>0,t=RF_ZB[i][0];rfPaint();cnfAsk(v?'BLOQUEAR ZONA':'DESBLOQUEAR ZONA',`VA A ${v?'BLOQUEAR':'DESBLOQUEAR'}<br><b>${t}</b>`,v?'SÍ, BLOQUEAR':'SÍ, DESBLOQUEAR',()=>{dlgX();rfBkSet(v?libres:Z,v);ok(t+(v?' BLOQUEADA.':' DESBLOQUEADA.'));try{LOG('PLANO REEFER: '+t+(v?' BLOQUEADA':' HABILITADA'))}catch(e){}})}
+function rfBkZ(i){if(!rfBkOk())return rfPaint(),ok('SU ROL SOLO PUEDE VISUALIZAR EL PLANO.',1);const M=rfGet(),Z=RF_POS.filter(RF_ZB[i][1]),libres=Z.filter(p=>!rfPilaOc(p.k,M)&&!rfBlk(p)),v=libres.length>0,t=RF_ZB[i][0];rfPaint();cnfAsk(v?'BLOQUEAR ZONA':'DESBLOQUEAR ZONA',`VA A ${v?'BLOQUEAR':'DESBLOQUEAR'}<br><b>${t}</b>`,v?'SÍ, BLOQUEAR':'SÍ, DESBLOQUEAR',()=>{dlgX();rfBkSet(v?libres:Z,v);ok(t+(v?' BLOQUEADA.':' DESBLOQUEADA.'));try{LOG('PLANO REEFER: '+t+(v?' BLOQUEADA':' HABILITADA'))}catch(e){}})}
 function rfFilas(){const M=rfGet(),SM=pfSemMap();return rfUnidades().map(o=>{const k=rfKeyOf(M,o.id),d=PF_SEM[pfSemOf(SM,o.id)];return{id:o.id,g:o.grp||'—',t:o.lg?o.lg+"'":'—',k:k?rfEtB(k):'SIN UBICAR',e:d[1],c:d[0]}}).sort((a,b)=>a.g.localeCompare(b.g)||a.id.localeCompare(b.id))}
 function rfTabla(){const L=rfFilas();return`<b>LISTA DE CONTENEDORES (${L.length})</b><table><thead><tr><th>UNIDAD</th><th>TIPO</th><th>TAMAÑO</th><th>UBIC.</th><th>ETAPA</th></tr></thead><tbody>${L.map(r=>`<tr data-id="${esc(r.id)}" onclick="document.getElementById('rfq').value=this.dataset.id;rfFind(this.dataset.id)"><td>${esc(r.id)}</td><td>${esc(r.g)}</td><td>${r.t}</td><td>${r.k}</td><td><i style="background:${r.c}"></i>${r.e}</td></tr>`).join('')||'<tr><td colspan="5">SIN CONTENEDORES.</td></tr>'}</tbody></table>`}
 function rfRep(){const w=window.open('','_blank');if(!w)return ok('PERMITA LAS VENTANAS EMERGENTES PARA VER EL REPORTE.',1);
@@ -5976,16 +6021,16 @@ function rfNuevo(){if(!rfCan())return ok('SU ROL SOLO PUEDE VISUALIZAR EL PLANO.
 function rfElegir(){const u=document.getElementById('rfin').value.trim().toUpperCase();if(!u)return dErr('ESCRIBA EL CONTENEDOR.');dlgX();RFSEL=u;rfPaint()}
 function rfFil(i){RFFG=RF_FG[i][0];rfPaint()}
 function rfCtl(){const M=rfGet(),B=rfBkM();return`<div class="card pffc"><b>MOSTRAR</b><div class="pffl" role="radiogroup" aria-label="MOSTRAR">${RF_FG.map(([v,t],i)=>`<button type="button" role="radio" aria-checked="${RFFG===v}" class="${RFFG===v?'on':''}" onclick="rfFil(${i})"><i></i>${t}</button>`).join('')}</div></div>
-<div class="card pfbkc"><b>BLOQUEO DE POSICIONES</b><small>TOQUE UNA POSICIÓN PARA BLOQUEARLA · ✓ = ZONA COMPLETA</small>${RF_ZB.map(([t,f],i)=>{const Z=RF_POS.filter(f),n=Z.filter(p=>rfBlk(p,B)).length,full=n&&Z.every(p=>rfBlk(p,B)||M[p.k]);return`<label class="pfbkr${n?' on':''}"><input type="checkbox" ${full?'checked':''} onchange="rfBkZ(${i})"><span class="pfbx"></span><span class="pfbkn">${t}</span><em>${n}/${Z.length}</em></label>`}).join('')}</div>`}
+<div class="card pfbkc"><b>BLOQUEO DE POSICIONES</b><small>TOQUE UNA POSICIÓN PARA BLOQUEARLA · ✓ = ZONA COMPLETA</small>${RF_ZB.map(([t,f],i)=>{const Z=RF_POS.filter(f),n=Z.filter(p=>rfBlk(p,B,M)).length,full=n&&Z.every(p=>rfBlk(p,B,M)||rfPilaOc(p.k,M));return`<label class="pfbkr${n?' on':''}"><input type="checkbox" ${full?'checked':''} onchange="rfBkZ(${i})"><span class="pfbx"></span><span class="pfbkn">${t}</span><em>${n}/${Z.length}</em></label>`}).join('')}</div>`}
 function rfSemF(k){RFSF=RFSF===k?'':k;rfPaint()}
-function rfDot(SM,id,p){const d=PF_SEM[pfSemOf(SM,id)];return`<rect class="rfsm s-${d[2]}" x="${(c=>c<(Math.abs(c-243.5)<Math.abs(c-354.5)?243.5:354.5)?p.x:p.x+p.w-2.6)(p.x+p.w/2)}" y="${p.y}" width="2.6" height="${p.h}" style="fill:${d[0]}"><title>ETAPA: ${d[1]}</title></rect>`}
+function rfDot(SM,id,p){const d=PF_SEM[pfSemOf(SM,id)];return`<rect class="rfsm s-${d[2]}" x="${p.k.includes('-V-')||['20','30'].includes(rfBay(p.k))?p.x+p.w-2.6:p.x}" y="${p.y}" width="2.6" height="${p.h}" style="fill:${d[0]}"><title>ETAPA: ${d[1]}</title></rect>`}
 function rfUnidades(){const L=rfExcel(),ids=new Set(L.map(o=>rfN(o.id)));Object.values(rfGet()).forEach(u=>{if(!ids.has(rfN(u)))L.push({id:u,lg:0})});return L}
 function rfSem(){return pfSemBar({list:rfUnidades()},pfSemMap()).replace(/pfSemF\(/g,'rfSemF(')}
 function rfPos(){const M=rfGet();return RF_USE.filter(p=>M[p.k]).length+' / '+RF_USE.length+' POSICIONES'}
 function rfTot(){const M=rfGet(),L=rfUnidades().filter(o=>rfKeyOf(M,o.id)),n=v=>L.filter(o=>v===20?o.lg===20:o.lg>20).length;
 return`<div class="card pfrt pfsc"><div class="pfsch"><span class="pfsct"><small>UNIDADES TENDIDAS</small><b>${L.length}</b></span><span class="pfscs"><span><em>20'</em>${n(20)}</span><span><em>40'</em>${n(40)}</span></span></div></div>`}
 function rfPrint(){const v=document.getElementById('rfsvg'),w=v&&window.open('','_blank');if(!w)return ok('PERMITA LAS VENTANAS EMERGENTES PARA IMPRIMIR.',1);
-w.document.write('<!DOCTYPE html><title>PLANO REEFER</title>'+[...document.querySelectorAll('style')].map(x=>x.outerHTML).join('')+'<style>@page{size:landscape;margin:8mm}body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rfbox{max-height:none;border:0}.rfbox svg{width:100%!important;max-height:180mm}</style><h3>PLANO REEFER · '+rfPos()+'</h3><div class="rfbox">'+v.outerHTML+'</div>');w.document.close();setTimeout(()=>w.print(),600)}
+w.document.write('<!DOCTYPE html><title>PLANO REEFER</title>'+[...document.querySelectorAll('style')].map(x=>x.outerHTML).join('')+'<style>@page{size:landscape;margin:8mm}body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rfbox{max-height:none;border:0}.rfbox svg{width:100%!important;max-height:180mm}</style><h3>PLANO REEFER · '+rfPos()+'</h3><div class="rfbox">'+v.outerHTML.replace(/ (preserveAspectRatio|transform)="(none|translate\(0 [^"]*)"/g,'').replace(/height: auto;/,'')+'</div>');w.document.close();setTimeout(()=>w.print(),600)}
 function rfV(){const back=typeof isCtl==='function'&&isCtl()?'ctl':PYDBACK==='pln'?'pln':'pls';RFSEL='';RFQ='';RFSF='';RFFG='';rfRe();rfAuto();
 const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M9 10v10M15 10v10" stroke="currentColor" stroke-width="2"/></svg>';
 const lg=(st,t)=>`<span><i style="${st}"></i>${t}</span>`;
@@ -5994,12 +6039,12 @@ return`<div class="pfw"><div class="pfone"><div class="card pfmain"><div class="
 <div class="pftd pftr"><div class="pfob"><span id="rfsem">${rfSem()}</span><button type="button" class="btn sm" onclick="rfPrint()">⬇ IMPRIMIR PLANO</button><button type="button" class="btn sm" onclick="rfRep()">REPORTE REEFER</button><button type="button" class="btn sm" onclick="rfNuevo()">+ CONTENEDOR</button><button type="button" class="btn alt sm${RFZ>1?'':' rfno'}" id="rfaj" onclick="rfZoom(1)">AJUSTAR</button></div></div>
 <div class="pfnav"><span class="phtag" id="rfposn">${rfPos()}</span><button type="button" class="btn alt sm" onclick="go('${back}')">‹ PLANO OPERATIVO</button></div></div></div>
 <div class="card pfpw pfcorp pfnobn"><div class="pfbody rfbody"><aside class="pfside"><div class="pfsdi"><div id="rftot">${rfTot()}</div><div id="rfctl">${rfCtl()}</div>
-<div class="pflg pfcv"><b>CONVENCIONES</b>${lg('background:#fff;box-shadow:inset -5px 0 0 #0b3a6e','PUERTA = SEMÁFORO')}${lg('background:#005AAB','OCUPADA')}${lg('background:#eef3f9','LIBRE')}${lg('background:#c9ced6','BLOQUEADA')}${Object.values(PF_SEM).slice(0,4).map(d=>lg('border-radius:50%;width:12px;background:'+d[0],d[1])).join('')}</div><div class="rfside" id="rfside" ondragstart="rfDrag(event)">${rfSide()}</div></div></aside>
+<div class="pflg pfcv"><b>CONVENCIONES</b>${lg('background:#fff;box-shadow:inset -5px 0 0 #0b3a6e','PUERTA = SEMÁFORO')}${lg('background:#005AAB',"OCUPADA 40'")}${lg('background:#8fcaf7',"OCUPADA 20'")}${lg('background:#fff;border:1px solid #111','LIBRE')}${lg('background:#c9ced6','BLOQUEADA')}${Object.values(PF_SEM).slice(0,4).map(d=>lg('border-radius:50%;width:12px;background:'+d[0],d[1])).join('')}</div><div class="rfside" id="rfside" ondragstart="rfDrag(event)">${rfSide()}</div></div></aside>
 <div class="rfmain"><div id="rfmsg">${rfMsg()}</div>
-<div class="rfbox" id="rfbox"><svg id="rfsvg" style="width:${rfW()}" viewBox="-18 -2 458 424" aria-label="PLANO DEL PATIO REEFER">${rfSvg()}</svg></div><div class="rflst" id="rflst">${rfTabla()}</div></div></div></div></div></div><div class="msg toast" id="m"></div>`}
-function rfW(){return RFZ===1?'min(100%,calc(78vh * 1.08))':RFZ*100+'%'}
+<div class="rfbox" id="rfbox"><svg id="rfsvg" style="width:${rfW()}" viewBox="-18 -2 1112 424" aria-label="PLANO DEL PATIO REEFER">${rfSvg()}</svg></div></div></div></div></div></div><div class="msg toast" id="m"></div>`}
+function rfW(){return RFZ===1?(matchMedia('(min-width:1101px)').matches?'100%':'100%'):RFZ*100+'%'}
 function rfZoom(z){RFZ=Math.max(1,Math.min(5,z));if(RFZ<1.2)RFZ=1;const s=document.getElementById('rfsvg');if(s)s.style.width=rfW();const a=document.getElementById('rfaj');if(a)a.classList.toggle('rfno',!(RFZ>1))}
-function rfPaint(){const s=document.getElementById('rfsvg');if(!s)return;rfRe();rfAuto();document.getElementById('rflst').innerHTML=rfTabla();document.getElementById('rfctl').innerHTML=rfCtl();s.innerHTML=rfSvg();document.getElementById('rfmsg').innerHTML=rfMsg();document.getElementById('rfside').innerHTML=rfSide();document.getElementById('rftot').innerHTML=rfTot();document.getElementById('rfsem').innerHTML=rfSem();document.getElementById('rfposn').textContent=rfPos()}
+function rfPaint(){const s=document.getElementById('rfsvg');if(!s)return;rfRe();rfAuto();document.getElementById('rfctl').innerHTML=rfCtl();s.innerHTML=rfSvg();document.getElementById('rfmsg').innerHTML=rfMsg();document.getElementById('rfside').innerHTML=rfSide();document.getElementById('rftot').innerHTML=rfTot();document.getElementById('rfsem').innerHTML=rfSem();document.getElementById('rfposn').textContent=rfPos()}
 function rfPick(id){if(id&&!rfCan())return ok('SU ROL SOLO PUEDE VISUALIZAR EL PLANO.',1);RFSEL=RFSEL===id?'':id;RFQ='';const q=document.getElementById('rfq');if(q)q.value='';rfPaint()}
 function rfFind(v){RFQ=v;const s=document.getElementById('rfsvg');if(!s)return;s.innerHTML=rfSvg();const h=s.querySelector('.rfs.hit');if(h)try{h.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}return!!h}
 /* NO TAPAR PUERTAS: si ya hay un contenedor tendido, se evita ocupar en la misma fila el módulo contrario (14↔20 y 20↔24) */
@@ -6021,32 +6066,35 @@ const M=rfGet(),auto=rfList('spb_rfauto'),free=rfList('spb_rffree'),valid=new Se
 for(const k of Object.keys(M)){const n=rfN(M[k]);if(!valid.has(k)||(auto.has(n)&&!ids.has(n))){delete M[k];ch=true}}
 const put=new Set(Object.values(M).map(rfN));
 for(const o of [...U].sort((a,b)=>rfInsp(b.grp)-rfInsp(a.grp))){const n=rfN(o.id);if(put.has(n)||free.has(n))continue;
-const ord=rfOrder(o.grp),libre=sz=>ord.find(p=>p.sz===sz&&!M[p.k]&&!rfPartners(p.k,M).length),p=o.lg===20?libre(20)||libre(40):libre(40);
+const ord=rfOrder(o.grp),sz=rfSize(o.id),p=rfSzOk(sz)&&ord.find(p=>!M[p.k]&&!rfPartners(p.k,M).length&&!rfRegla(M,{...M,[p.k]:o.id}));
 if(!p)continue;M[p.k]=o.id;put.add(n);auto.add(n);ch=true;
 try{LOG('PLANO REEFER: '+o.id+' UBICADO AUTOMÁTICAMENTE EN '+p.k)}catch(e){}}
 for(const u of Object.values(M)){const n=rfN(u);if(ids.has(n)&&!auto.has(n)){auto.add(n);ch=true}}
 if(ch){rfSet(M);rfKeep('spb_rfauto',auto)}}
 /* pone (o intercambia) un contenedor en la posición k */
-function rfPlace(id,k){const F=rfList('spb_rffree');if(F.delete(rfN(id)))rfKeep('spb_rffree',F);const M=rfGet(),from=rfKeyOf(M,id),other=M[k];if(from===k)return;if(from)delete M[from];if(other&&from)M[from]=other;M[k]=id;rfSet(M);
+function rfPlace(id,k){const F=rfList('spb_rffree');if(F.delete(rfN(id)))rfKeep('spb_rffree',F);const M=rfGet(),A={...M},from=rfKeyOf(M,id),other=M[k];if(from===k)return;if(from)delete M[from];if(other&&from)M[from]=other;M[k]=id;const no=rfRegla(A,M);if(no){ok(no,1);return false}rfSet(M);
 try{LOG('PLANO REEFER: '+id+' UBICADO EN '+k+(other?(from?' (INTERCAMBIO CON '+other+')':' (SALE '+other+')'):''))}catch(e){}}
 function rfTry(id,k){if(!rfCan())return ok('SU ROL SOLO PUEDE VISUALIZAR EL PLANO.',1);if(!RF_USE.some(q=>q.k===k))return ok('LA POSICIÓN '+rfEtB(k)+' ESTÁ BLOQUEADA.',1);const M=rfGet(),p=RF_POS.find(q=>q.k===k),o=rfExcel().find(q=>rfN(q.id)===rfN(id));
 if(M[k]&&rfN(M[k])!==rfN(id)&&!rfKeyOf(M,id))return ok('LA POSICIÓN '+rfEtB(k)+' ESTÁ OCUPADA POR '+M[k]+'. LIBÉRELA PRIMERO.',1);
-const go=()=>{rfPlace(id,k);RFSEL='';rfPaint();ok(o&&o.lg>20&&p.sz===20?'ATENCIÓN: '+id+' ES DE '+o.lg+"' Y "+rfEtB(k)+" ES UNA POSICIÓN DE 20'.":id+' UBICADO EN '+rfEtB(k)+'.',!!(o&&o.lg>20&&p.sz===20))};
+const go=()=>{const r=rfPlace(id,k);RFSEL='';rfPaint();if(r!==false)ok(id+' UBICADO EN '+rfEtB(k)+'.')};
 /* si tapa puertas, tarjeta de advertencia que se debe confirmar */
 const N={...M},from=rfKeyOf(N,id),other=N[k];if(from===k)return go();if(from)delete N[from];if(other&&from)N[from]=other;N[k]=id;
+if(!rfSize(id))return rfPideTam(id,k);const no=rfRegla(M,N);if(no){RFSEL='';rfPaint();return ok(no,1)}
 const T=rfClashes(N).filter(c=>(c.k1===k||c.k2===k||(other&&(c.k1===from||c.k2===from)))&&!rfClashes(M).some(x=>x.id===c.id&&x.sig===c.sig));if(!T.length)return go();
 cnfAsk('⚠ ADVERTENCIA: SE TAPAN PUERTAS','VA A UBICAR <b>'+esc(id)+'</b> EN <b>'+rfEtB(k)+'</b>'+T.map(c=>'<div class="pzd"><b>'+c.k1+' · '+esc(N[c.k1])+'</b><span>↔</span><b>'+c.k2+' · '+esc(N[c.k2])+'</b></div>').join(''),'SÍ, UBICAR',()=>{dlgX();go()},()=>{RFSEL='';rfPaint()})}
-function rfTap(k,e){const box=document.getElementById('rfbox');
+function rfPideTam(id,k){dlg('TAMAÑO DEL CONTENEDOR','<p style="margin:0">INDIQUE EL TAMAÑO DE <b>'+esc(id)+'</b></p>','<button type="button" class="btn alt" onclick="dlgX()">CANCELAR</button>'+[20,40].map(v=>`<button type="button" class="btn" data-id="${esc(id)}" onclick="rfTam(this.dataset.id,${v},'${k}')">${v}'</button>`).join(''))}
+function rfTam(id,v,k){dlgX();rfSzSet(id,v);rfTry(id,k)}
+function rfTap(k,e,mx){const box=document.getElementById('rfbox');
 if(e&&false){const r=box.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;rfZoom(4);box.scrollTo(box.scrollWidth*fx-r.width/2,box.scrollHeight*fy-box.clientHeight/2);return}
 if(RFSEL)return rfTry(RFSEL,k);
 const u=rfGet()[k]||'',p=RF_POS.find(q=>q.k===k),t='POSICIÓN '+k+' · '+p.sz+"'";
 if(u){if(!e)rfDbl(k);return}/* posición ocupada: sin ventana; doble clic (o Enter) abre la tarjeta */
-rfBkPos(k)}
-function rfDbl(k,e){if(e){e.preventDefault();e.stopPropagation()}const u=rfGet()[k];if(!u||RFSEL||plMvNo())return;
+rfBkPos(k,mx)}
+function rfDbl(k,e){if(e){e.preventDefault();e.stopPropagation()}const u=rfGet()[k];if(!u||RFSEL||plMvNo())return;if(rfArriba(k,rfGet()).length)return ok(u+' TIENE UNIDADES ENCIMA. BAJE PRIMERO LAS DE ARRIBA.',1);
 if(mvIdx(mvK(u))<0)return ok(u+' NO ESTÁ EN EL EXCEL CARGADO; NO SE PUEDE MOVER A OTRO PATIO.',1);
 mvPop(mvK(u),'pyd',e?e.clientX:innerWidth/2,e?e.clientY:innerHeight/2)}
 function rfSave(k){const u=document.getElementById('rfin').value.trim().toUpperCase();if(!u)return dErr('ESCRIBA EL CONTENEDOR.');dlgX();rfTry(u,k)}
-function rfFree(k){if(!rfCan())return;const M=rfGet(),u=M[k];const F=rfList('spb_rffree');F.add(rfN(u));rfKeep('spb_rffree',F);delete M[k];rfSet(M);try{LOG('PLANO REEFER: '+u+' SALE DE '+k)}catch(e){}dlgX();rfPaint()}
+function rfFree(k){if(!rfCan())return;const M=rfGet(),u=M[k];if(rfArriba(k,M).length){dlgX();return ok(u+' TIENE UNIDADES ENCIMA. BAJE PRIMERO LAS DE ARRIBA.',1)}const F=rfList('spb_rffree');F.add(rfN(u));rfKeep('spb_rffree',F);delete M[k];rfSet(M);try{LOG('PLANO REEFER: '+u+' SALE DE '+k)}catch(e){}dlgX();rfPaint()}
 function rfDrag(e){const el=e.target.closest&&e.target.closest('[data-id],[data-k]');if(!el||!rfCan())return;const id=el.dataset.id||rfGet()[el.dataset.k];if(id)e.dataTransfer.setData('text/plain',id)}
 function rfDrop(e,k){e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(id)rfTry(id,k)}
 /* arrastrar con el mouse un contenedor ya ubicado (el SVG no admite arrastre nativo) */
@@ -6097,7 +6145,7 @@ var SEL=['rfbox','pfpanel','pl2box'],cur='',z=1,bar;
 var small=function(){return matchMedia('(max-width:900px),(pointer:coarse) and (max-height:600px)').matches};
 var box=function(){return cur&&document.querySelector('.'+cur)};
 function size(){var b=box();if(!b)return;var t=cur==='rfbox'?b.querySelector('svg'):cur==='pfpanel'?b.querySelector('.pfpz'):null;if(!t)return;
- if(cur==='rfbox'){var f=Math.min(innerWidth,(innerHeight-80)*458/424);t.style.setProperty('width',f*z+'px','important');t.style.setProperty('max-width','none','important');t.style.setProperty('max-height','none','important')}
+ if(cur==='rfbox'){var f=Math.min(innerWidth,(innerHeight-80)*1112/424);t.style.setProperty('width',f*z+'px','important');t.style.setProperty('max-width','none','important');t.style.setProperty('max-height','none','important')}
  else{t.style.zoom=1;var w=t.offsetWidth,h=t.offsetHeight;if(w&&h)t.style.zoom=Math.min(innerWidth/w,(innerHeight-80)/h)*z}}
 function open_(k){cur=k;z=1;var b=box();b.classList.add('mfs');document.documentElement.classList.add('mfsl');
  bar=document.createElement('div');bar.className='mfsbar';bar.innerHTML=(k==='pl2box'?'':'<button data-z="-1" aria-label="ALEJAR">−</button><button data-z="0">AJUSTAR</button><button data-z="1" aria-label="ACERCAR">+</button>')+'<button data-x>✕ CERRAR</button>';
@@ -6114,4 +6162,121 @@ document.addEventListener('click',function(e){if(cur||!small())return;var b=e.ta
 new MutationObserver(function(){SEL.forEach(function(k){var b=document.querySelector('.'+k);if(b&&!b.querySelector(':scope>.mfsb')){var n=document.createElement('button');n.type='button';n.className='mfsb';n.textContent='⛶ VER PLANO EN PANTALLA COMPLETA';b.prepend(n)}});
  if(cur){var b=box();if(!b){cur='';if(bar)bar.remove();document.documentElement.classList.remove('mfsl')}else if(!b.classList.contains('mfs')){b.classList.add('mfs');size()}}}).observe(document.documentElement,{childList:true,subtree:true});
 })();</script>
+<style>/* plano reefer a la izquierda; el espacio de la derecha queda libre */
+@media(min-width:1101px){.pfw .rfbody .rfmain>#rfbox:not(.mfs),.pfw .rfbody .rfmain>#rflst{width:62%;align-self:flex-start}
+.pfw .rfbody .rfmain>#rfbox:not(.mfs){max-height:none;flex:none}
+.pfw #rfbox:not(.mfs)>svg{margin:0}}</style>
+<script>
+/* plano reefer: bloqueos y ubicaciones persistentes en Supabase */
+(()=>{
+const K={bk:'spb_rfbk',pos:'spb_rfpos',free:'spb_rffree'},PEND='spb_rfpend';
+let listo=false,ocupado=false,ultimo=0,aviso=0;
+const leer=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const poner=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const obj=c=>c==='free'?Object.fromEntries(leer(K.free,[]).map(x=>[x,true])):leer(K[c],{});
+function anotar(c,antes){if(DEMO)return;const des=obj(c),P=leer(PEND,{});let n=0;
+for(const k of new Set([...Object.keys(antes),...Object.keys(des)]))if(antes[k]!==des[k]){(P[c]=P[c]||{})[k]=k in des?des[k]:null;n++}
+if(n){poner(PEND,P);ultimo=0}}
+const envolver=(c,f)=>function(...a){const antes=obj(c),r=f.apply(this,a);anotar(c,antes);return r};
+rfSet=envolver('pos',rfSet);rfSzSet=envolver('bk',rfSzSet);
+const bk0=rfBkSet;rfBkSet=function(L,v){const antes=obj('bk'),B=rfBkM();L.forEach(p=>B['C:'+p.k]=v);poner(K.bk,B);anotar('bk',antes);return bk0(L,v)};
+const keep0=rfKeep;rfKeep=function(k,s){if(k!==K.free)return keep0(k,s);return envolver('free',keep0)(k,s)};
+/* no ubicar solo hasta haber leído lo que hay en la base */
+const auto0=rfAuto;rfAuto=function(){if(DEMO||listo)return auto0()};
+async function enviar(c,cambios){await rpc('spb_rf_guardar',{p_token:T,p_clave:c,p_cambios:cambios})}
+async function sincronizar(){if(ocupado||DEMO||!T)return;ocupado=true;ultimo=Date.now();
+try{for(const c in K){const x=leer(PEND,{})[c];if(!x)continue;await enviar(c,x);
+  const P=leer(PEND,{});for(const k in x)if(P[c]&&P[c][k]===x[k])delete P[c][k];if(P[c]&&!Object.keys(P[c]).length)delete P[c];poner(PEND,P)}
+ const S=await rpc('spb_rf_leer',{p_token:T}),antes=JSON.stringify([obj('bk'),obj('pos'),obj('free')]);
+ for(const c in K){let v=S[c];
+  if(!v){v=obj(c);if(Object.keys(v).length)await enviar(c,v)}  /* primera vez: sube lo de este equipo */
+  v=Object.assign({},v);const p=leer(PEND,{})[c]||{};for(const k in p)p[k]===null?delete v[k]:v[k]=p[k];
+  poner(K[c],c==='free'?Object.keys(v):v)}
+ const primera=!listo;listo=true;aviso=0;
+ if((primera||antes!==JSON.stringify([obj('bk'),obj('pos'),obj('free')]))&&document.getElementById('rfsvg'))rfPaint();
+}catch(e){if(!aviso++)ok('PLANO REEFER SIN GUARDAR EN LA BASE DE DATOS: '+e.message,1)}
+finally{ocupado=false}}
+setInterval(()=>{if(document.getElementById('rfsvg')&&Date.now()-ultimo>(ultimo?8000:0))sincronizar()},1000);
+})();
+</script>
+<style id="pf-pantalla-completa">
+/* PLANO FISCALIZACIÓN en PC: todo cabe en la ventana, sin desplazamiento de página */
+@media screen and (min-width:1001px){
+html:has(body:not(.pfnat) #app .pfw),body:not(.pfnat):has(#app .pfw){height:100dvh;overflow:hidden!important}
+body:not(.pfnat):has(#app .pfw){display:flex;flex-direction:column}
+body:not(.pfnat):has(#app .pfw)>header,body:not(.pfnat):has(#app .pfw)>#demobar{flex:none}
+body:not(.pfnat):has(#app .pfw)>.wrap{flex:1 1 0;min-height:0!important;height:auto!important;grid-template-rows:minmax(0,1fr)}
+body:not(.pfnat):has(#app .pfw) .wrap>nav{min-height:0}
+body:not(.pfnat) #app:has(.pfw){min-height:0;height:auto;overflow:hidden;display:flex;flex-direction:column}
+body:not(.pfnat) #app>section:has(>.pfw),body:not(.pfnat) #app .pfw{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+body:not(.pfnat) #app .pfw{overflow:auto}
+body:not(.pfnat) #app .pfw>.pfone{flex:1 0 100%;min-height:0;display:flex;flex-direction:column}
+body:not(.pfnat) #app .pfw .pfmain{flex:none}
+body:not(.pfnat) #app .pfw .pfcorp{flex:1 1 0;min-height:0!important}
+body:not(.pfnat) #app .pfw .pfbody{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
+body:not(.pfnat) #app .pfw .pfside,body:not(.pfnat) #app .pfw .pfbody .pfpanel{min-height:0}
+}
+</style>
+<script id="pf-pantalla-completa-js">
+function pfFull(){if(!matchMedia('screen and (min-width:1001px)').matches)return;
+/* panel lateral: se reduce hasta que quepa (mínimo 60 % para que se pueda leer) */
+const d=document.querySelector('#app .pfsdi');if(d&&d.clientHeight){const k=[...d.children];k.forEach(e=>e.style.zoom='');let f=1;for(let i=0;i<6&&d.scrollHeight>d.clientHeight+1&&f>.6;i++){f=Math.max(.6,f*d.clientHeight/d.scrollHeight*.99);k.forEach(e=>e.style.zoom=f)}}}
+(function(){let q=0;const run=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;if(document.querySelector('#app .pfw'))pfFull()})};
+addEventListener('resize',run);new ResizeObserver(run).observe(document.getElementById('app'));
+new MutationObserver(run).observe(document.getElementById('app'),{childList:true,subtree:true});
+if(document.fonts)document.fonts.ready.then(run)})();
+</script>
+<style id="rf-alto-plano">/* PLANO REEFER en PC: la tarjeta del plano queda con la misma altura de la columna izquierda */
+@media screen and (min-width:1101px){
+body:not(.pfnat) #app .pfw .rfbody .rfmain{display:grid;grid-template-columns:max-content minmax(260px,420px);grid-template-rows:auto minmax(0,1fr);gap:0 10px;align-self:stretch;min-height:0;padding-bottom:0}
+body:not(.pfnat) #app .pfw .rfbody .rfmain>#rfmsg{grid-row:1;grid-column:1/-1}
+body:not(.pfnat) #app .pfw .rfbody .rfmain>#rfbox:not(.mfs){grid-row:2;grid-column:1;height:100%;width:auto;aspect-ratio:458/424;min-height:0;max-height:none;align-self:stretch;justify-self:start}
+body:not(.pfnat) #app .pfw .rfbody .rfmain>#rflst{grid-row:2;grid-column:2;width:100%;max-height:100%;align-self:start}
+body:not(.pfnat) #app .pfw .rfbody .pfsdi>#rfside{flex:1 0 auto;max-height:none}
+}
+</style>
+<style id="rf-matriz">/* PLANO REEFER + MATRIZ: el dibujo usa todo el ancho y la lista queda debajo */
+@media screen and (min-width:1101px){
+body:not(.pfnat) #app .pfw .rfbody .rfmain{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(140px,1fr);gap:6px 0}
+body:not(.pfnat) #app .pfw .rfbody .rfmain>#rfbox:not(.mfs){grid-row:2;grid-column:1;width:100%;height:auto;aspect-ratio:1112/424;justify-self:stretch;align-self:start}
+body:not(.pfnat) #app .pfw .rfbody .rfmain>#rflst{grid-row:3;grid-column:1;width:100%;max-height:100%;min-height:0;align-self:stretch}
+}
+@media screen and (max-width:1100px){#app .rfbox:not(.mfs)>svg{min-width:1000px}}
+</style>
+<script id="rf-ajuste-texto">
+/* PLANO REEFER: cada texto se reduce hasta caber en su casilla, sin montarse en la franja de la puerta */
+(function(){let q=0;
+function fit(){q=0;const s=document.getElementById('rfsvg');if(!s||!s.getClientRects().length)return;
+s.querySelectorAll('g.rfs,g.rfoff').forEach(g=>{const r=g.querySelector('rect');if(!r)return;const x=+r.getAttribute('x'),w=+r.getAttribute('width'),d=g.querySelector('.rfsm'),dw=d?2.6:0,izq=d&&Math.abs(+d.getAttribute('x')-x)<.1;
+g.querySelectorAll(':scope>text').forEach(t=>{t.style.fontSize=t.dataset.fs||(t.dataset.fs=t.style.fontSize);
+t.setAttribute('x',x+(izq?dw:0)+(w-dw)/2);const max=w-dw-2,len=t.getComputedTextLength();
+if(len>max)t.style.fontSize=(parseFloat(getComputedStyle(t).fontSize)*max/len).toFixed(2)+'px'})})}
+const run=()=>{if(!q)q=requestAnimationFrame(fit)};
+new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});
+if(document.fonts){document.fonts.ready.then(run);document.fonts.addEventListener('loadingdone',run)}run()})();
+</script>
+<style id="rf-llenar">/* PLANO REEFER en PC: el dibujo ocupa todo el alto y ancho de la tarjeta */
+@media screen and (min-width:1101px){
+body:not(.pfnat) #app .pfw .rfbody .rfmain>#rfbox:not(.mfs){grid-row:2/4;height:100%;aspect-ratio:auto;align-self:stretch;min-height:0}
+body:not(.pfnat) #app .pfw #rfbox:not(.mfs)>svg{height:100%}
+body:not(.pfnat) #app .pfw .pfcorp:has(#rfbox){padding-bottom:8px}
+}
+</style>
+<script id="rf-llenar-js">
+/* estira las casillas al alto disponible; las letras conservan su proporción */
+(function(){let q=0,visto=null;const ro=new ResizeObserver(()=>run());
+function fill(){q=0;const s=document.getElementById('rfsvg');if(!s)return;const b=s.parentElement;if(b!==visto){ro.disconnect();ro.observe(b);visto=b}
+const on=matchMedia('screen and (min-width:1101px)').matches&&!b.classList.contains('mfs')&&RFZ===1,r=s.getBoundingClientRect(),v=s.viewBox.baseVal;
+const k=on&&r.width&&r.height?(r.width/v.width)/(r.height/v.height):1;
+s.style.height=RFZ===1?'':'auto';
+if(k<1)s.setAttribute('preserveAspectRatio','none');else s.removeAttribute('preserveAspectRatio');
+s.querySelectorAll('text').forEach(t=>{if(k<1){const y=+t.getAttribute('y');t.setAttribute('transform',`translate(0 ${y*(1-k)}) scale(1 ${k})`)}else t.removeAttribute('transform')})}
+function run(){if(!q)q=requestAnimationFrame(fill)}
+new MutationObserver(run).observe(document.getElementById('app'),{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});
+addEventListener('resize',run);run()})();
+</script>
+<style id="rf-veinte">/* PLANO REEFER: 20' en azul claro */
+.rfbox .rfs.on.s20:not(.mv):not(.hit)>rect:not(.rfsm):not([style*="#c62828"]){fill:#8fcaf7!important}
+.rfbox .rfs.on.s20:not(.mv):not(.hit)>text{fill:#062a52!important}
+</style>
 </body></html>
